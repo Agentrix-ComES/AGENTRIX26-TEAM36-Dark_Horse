@@ -1,0 +1,914 @@
+[
+  {
+    "name": "Pol Sambol",
+    "ingredients": [
+      "Grated coconut",
+      "Red onions",
+      "Dried red chillies",
+      "Lime juice",
+      "Salt",
+      "Maldive fish flakes"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Low",
+    "vegetarian": false
+  },
+  {
+    "name": "Parippu",
+    "ingredients": [
+      "Red lentils",
+      "Coconut milk",
+      "Onions",
+      "Green chillies",
+      "Curry leaves",
+      "Rampe",
+      "Turmeric powder",
+      "Chilli powder",
+      "Fenugreek seeds",
+      "Mustard seeds",
+      "Cumin seeds",
+      "Garlic",
+      "Ginger",
+      "Salt",
+      "Oil"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Medium",
+    "vegetarian": true
+  },
+  {
+    "name": "Kukul Mas Curry",
+    "ingredients": [
+      "Chicken pieces",
+      "Coconut milk",
+      "Onions",
+      "Garlic",
+      "Ginger",
+      "Green chillies",
+      "Curry leaves",
+      "Rampe",
+      "Turmeric powder",
+      "Chilli powder",
+      "Roasted curry powder",
+      "Black pepper",
+      "Cumin powder",
+      "Fenugreek seeds",
+      "Mustard seeds",
+      "Cardamom",
+      "Cloves",
+      "Cinnamon",
+      "Salt",
+      "Oil"
+    ],
+    "cost_level": "Medium",
+    "protein_level": "High",
+    "vegetarian": false
+  },
+  {
+    "name": "Fish Ambul Thiyal",
+    "ingredients": [
+      "Tuna fish",
+      "Goraka",
+      "Black pepper",
+      "Salt",
+      "Turmeric powder",
+      "Curry leaves",
+      "Rampe",
+      "Garlic",
+      "Ginger",
+      "Chilli powder",
+      "Water"
+    ],
+    "cost_level": "Medium",
+    "protein_level": "High",
+    "vegetarian": false
+  },
+  {
+    "name": "Wambatu Moju",
+    "ingredients": [
+      "Eggplant",
+      "Red onions",
+      "Green chillies",
+      "Mustard seeds",
+      "Sugar",
+      "Vinegar",
+      "Salt",
+      "Chilli powder",
+      "Oil"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Low",
+    "vegetarian": true
+  },
+  {
+    "name": "Kiribath",
+    "ingredients": [
+      "White rice",
+      "Thick coconut milk",
+      "Salt"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Low",
+    "vegetarian": true
+  },
+  {
+    "name": "Ala Kirata",
+    "ingredients": [
+      "Potatoes",
+      "Coconut milk",
+      "Onions",
+      "Green chillies",
+      "Curry leaves",
+      "Rampe",
+      "Turmeric powder",
+      "Mustard seeds",
+      "Fenugreek seeds",
+      "Salt",
+      "Oil"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Low",
+    "vegetarian": true
+  },
+  {
+    "name": "Beetroot Curry",
+    "ingredients": [
+      "Beetroot",
+      "Coconut milk",
+      "Onions",
+      "Green chillies",
+      "Curry leaves",
+      "Rampe",
+      "Turmeric powder",
+      "Mustard seeds",
+      "Fenugreek seeds",
+      "Cumin seeds",
+      "Salt",
+      "Oil"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Low",
+    "vegetarian": true
+  },
+  {
+    "name": "Gotukola Sambol",
+    "ingredients": [
+      "Gotukola leaves",
+      "Grated coconut",
+      "Red onions",
+      "Green chillies",
+      "Lime juice",
+      "Salt",
+      "Maldive fish flakes"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Low",
+    "vegetarian": false
+  },
+  {
+    "name": "Seeni Sambol",
+    "ingredients": [
+      "Red onions",
+      "Dried red chillies",
+      "Tamarind paste",
+      "Sugar",
+      "Salt",
+      "Curry leaves",
+      "Rampe",
+      "Cinnamon",
+      "Cardamom",
+      "Cloves",
+      "Oil"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Low",
+    "vegetarian": true
+  },
+  {
+    "name": "Chicken Kottu Roti",
+    "ingredients": [
+      "Godamba Roti",
+      "Cooked chicken",
+      "Cabbage",
+      "Carrots",
+      "Leeks",
+      "Eggs",
+      "Onions",
+      "Garlic",
+      "Ginger",
+      "Green chillies",
+      "Soy sauce",
+      "Chilli paste",
+      "Salt",
+      "Oil"
+    ],
+    "cost_level": "Medium",
+    "protein_level": "High",
+    "vegetarian": false
+  },
+  {
+    "name": "Idiyappam",
+    "ingredients": [
+      "Rice flour",
+      "Salt",
+      "Water"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Low",
+    "vegetarian": true
+  },
+  {
+    "name": "Appa",
+    "ingredients": [
+      "Rice flour",
+      "Coconut milk",
+      "Yeast",
+      "Sugar",
+      "Salt",
+      "Water"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Low",
+    "vegetarian": true
+  },
+  {
+    "name": "Pol Roti",
+    "ingredients": [
+      "Wheat flour",
+      "Grated coconut",
+      "Water",
+      "Salt",
+      "Chopped green chillies",
+      "Chopped onions"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Low",
+    "vegetarian": true
+  },
+  {
+    "name": "Pittu",
+    "ingredients": [
+      "Red rice flour",
+      "Grated coconut",
+      "Salt",
+      "Water"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Low",
+    "vegetarian": true
+  },
+  {
+    "name": "Maalu Mirisata",
+    "ingredients": [
+      "Fish steaks",
+      "Coconut milk",
+      "Onions",
+      "Green chillies",
+      "Curry leaves",
+      "Rampe",
+      "Turmeric powder",
+      "Chilli powder",
+      "Roasted curry powder",
+      "Goraka",
+      "Salt",
+      "Oil"
+    ],
+    "cost_level": "Medium",
+    "protein_level": "High",
+    "vegetarian": false
+  },
+  {
+    "name": "Isso Curry",
+    "ingredients": [
+      "Prawns",
+      "Coconut milk",
+      "Onions",
+      "Garlic",
+      "Ginger",
+      "Green chillies",
+      "Curry leaves",
+      "Rampe",
+      "Turmeric powder",
+      "Chilli powder",
+      "Roasted curry powder",
+      "Tamarind paste",
+      "Salt",
+      "Oil"
+    ],
+    "cost_level": "High",
+    "protein_level": "High",
+    "vegetarian": false
+  },
+  {
+    "name": "Kakuluwo Curry",
+    "ingredients": [
+      "Crab",
+      "Coconut milk",
+      "Onions",
+      "Garlic",
+      "Ginger",
+      "Green chillies",
+      "Curry leaves",
+      "Rampe",
+      "Turmeric powder",
+      "Chilli powder",
+      "Roasted curry powder",
+      "Tamarind paste",
+      "Salt",
+      "Oil"
+    ],
+    "cost_level": "High",
+    "protein_level": "High",
+    "vegetarian": false
+  },
+  {
+    "name": "Elu Mas Curry",
+    "ingredients": [
+      "Beef pieces",
+      "Coconut milk",
+      "Onions",
+      "Garlic",
+      "Ginger",
+      "Green chillies",
+      "Curry leaves",
+      "Rampe",
+      "Turmeric powder",
+      "Chilli powder",
+      "Roasted curry powder",
+      "Black pepper",
+      "Cumin powder",
+      "Fenugreek seeds",
+      "Mustard seeds",
+      "Cardamom",
+      "Cloves",
+      "Cinnamon",
+      "Salt",
+      "Oil"
+    ],
+    "cost_level": "Medium",
+    "protein_level": "High",
+    "vegetarian": false
+  },
+  {
+    "name": "Balu Mas Curry",
+    "ingredients": [
+      "Mutton pieces",
+      "Coconut milk",
+      "Onions",
+      "Garlic",
+      "Ginger",
+      "Green chillies",
+      "Curry leaves",
+      "Rampe",
+      "Turmeric powder",
+      "Chilli powder",
+      "Roasted curry powder",
+      "Black pepper",
+      "Cumin powder",
+      "Fenugreek seeds",
+      "Mustard seeds",
+      "Cardamom",
+      "Cloves",
+      "Cinnamon",
+      "Salt",
+      "Oil"
+    ],
+    "cost_level": "High",
+    "protein_level": "High",
+    "vegetarian": false
+  },
+  {
+    "name": "Polos Ambula",
+    "ingredients": [
+      "Young jackfruit",
+      "Coconut milk",
+      "Onions",
+      "Garlic",
+      "Ginger",
+      "Green chillies",
+      "Curry leaves",
+      "Rampe",
+      "Turmeric powder",
+      "Chilli powder",
+      "Roasted curry powder",
+      "Goraka",
+      "Salt",
+      "Oil"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Low",
+    "vegetarian": true
+  },
+  {
+    "name": "Bandakka Curry",
+    "ingredients": [
+      "Okra",
+      "Coconut milk",
+      "Onions",
+      "Green chillies",
+      "Curry leaves",
+      "Rampe",
+      "Turmeric powder",
+      "Chilli powder",
+      "Mustard seeds",
+      "Fenugreek seeds",
+      "Tamarind paste",
+      "Salt",
+      "Oil"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Low",
+    "vegetarian": true
+  },
+  {
+    "name": "Wattakka Curry",
+    "ingredients": [
+      "Pumpkin",
+      "Coconut milk",
+      "Onions",
+      "Green chillies",
+      "Curry leaves",
+      "Rampe",
+      "Turmeric powder",
+      "Chilli powder",
+      "Mustard seeds",
+      "Fenugreek seeds",
+      "Salt",
+      "Oil"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Low",
+    "vegetarian": true
+  },
+  {
+    "name": "Green Bean Curry",
+    "ingredients": [
+      "Green beans",
+      "Coconut milk",
+      "Onions",
+      "Green chillies",
+      "Curry leaves",
+      "Rampe",
+      "Turmeric powder",
+      "Chilli powder",
+      "Mustard seeds",
+      "Fenugreek seeds",
+      "Salt",
+      "Oil"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Low",
+    "vegetarian": true
+  },
+  {
+    "name": "Mukunuwenna Mallum",
+    "ingredients": [
+      "Mukunuwenna leaves",
+      "Grated coconut",
+      "Red onions",
+      "Green chillies",
+      "Garlic",
+      "Turmeric powder",
+      "Salt",
+      "Oil"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Low",
+    "vegetarian": true
+  },
+  {
+    "name": "Kankun Mallum",
+    "ingredients": [
+      "Kankun (Water spinach)",
+      "Grated coconut",
+      "Red onions",
+      "Green chillies",
+      "Garlic",
+      "Turmeric powder",
+      "Salt",
+      "Oil"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Low",
+    "vegetarian": true
+  },
+  {
+    "name": "Alu Kesel Curry",
+    "ingredients": [
+      "Ash plantains",
+      "Coconut milk",
+      "Onions",
+      "Green chillies",
+      "Curry leaves",
+      "Rampe",
+      "Turmeric powder",
+      "Chilli powder",
+      "Roasted curry powder",
+      "Goraka",
+      "Salt",
+      "Oil"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Low",
+    "vegetarian": true
+  },
+  {
+    "name": "Del Curry",
+    "ingredients": [
+      "Breadfruit",
+      "Coconut milk",
+      "Onions",
+      "Green chillies",
+      "Curry leaves",
+      "Rampe",
+      "Turmeric powder",
+      "Chilli powder",
+      "Roasted curry powder",
+      "Goraka",
+      "Salt",
+      "Oil"
+    ],
+    "cost_level": "Medium",
+    "protein_level": "Low",
+    "vegetarian": true
+  },
+  {
+    "name": "Kaju Curry",
+    "ingredients": [
+      "Raw cashew nuts",
+      "Coconut milk",
+      "Onions",
+      "Green chillies",
+      "Curry leaves",
+      "Rampe",
+      "Turmeric powder",
+      "Chilli powder",
+      "Roasted curry powder",
+      "Salt",
+      "Oil"
+    ],
+    "cost_level": "Medium",
+    "protein_level": "Medium",
+    "vegetarian": true
+  },
+  {
+    "name": "Karavila Thel Dala",
+    "ingredients": [
+      "Bitter gourd",
+      "Red onions",
+      "Green chillies",
+      "Garlic",
+      "Dried red chillies",
+      "Salt",
+      "Sugar",
+      "Vinegar",
+      "Oil"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Low",
+    "vegetarian": true
+  },
+  {
+    "name": "Murunga Curry",
+    "ingredients": [
+      "Drumsticks",
+      "Coconut milk",
+      "Onions",
+      "Green chillies",
+      "Curry leaves",
+      "Rampe",
+      "Turmeric powder",
+      "Chilli powder",
+      "Mustard seeds",
+      "Fenugreek seeds",
+      "Salt",
+      "Oil"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Low",
+    "vegetarian": true
+  },
+  {
+    "name": "Lunu Miris",
+    "ingredients": [
+      "Red onions",
+      "Dried red chillies",
+      "Lime juice",
+      "Salt",
+      "Maldive fish flakes"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Low",
+    "vegetarian": false
+  },
+  {
+    "name": "Kochchi Sambol",
+    "ingredients": [
+      "Kochchi chillies",
+      "Red onions",
+      "Lime juice",
+      "Salt",
+      "Maldive fish flakes"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Low",
+    "vegetarian": false
+  },
+  {
+    "name": "Amba Curry",
+    "ingredients": [
+      "Raw mangoes",
+      "Coconut milk",
+      "Onions",
+      "Green chillies",
+      "Curry leaves",
+      "Rampe",
+      "Turmeric powder",
+      "Chilli powder",
+      "Mustard seeds",
+      "Fenugreek seeds",
+      "Sugar",
+      "Salt",
+      "Oil"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Low",
+    "vegetarian": true
+  },
+  {
+    "name": "Dehi Achcharu",
+    "ingredients": [
+      "Limes",
+      "Green chillies",
+      "Garlic",
+      "Ginger",
+      "Mustard seeds",
+      "Chilli powder",
+      "Turmeric powder",
+      "Vinegar",
+      "Salt",
+      "Sugar",
+      "Oil"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Low",
+    "vegetarian": true
+  },
+  {
+    "name": "Malay Achcharu",
+    "ingredients": [
+      "Carrots",
+      "Green beans",
+      "Cauliflower",
+      "Onions",
+      "Green chillies",
+      "Garlic",
+      "Ginger",
+      "Mustard seeds",
+      "Chilli powder",
+      "Turmeric powder",
+      "Vinegar",
+      "Sugar",
+      "Salt",
+      "Oil"
+    ],
+    "cost_level": "Medium",
+    "protein_level": "Low",
+    "vegetarian": true
+  },
+  {
+    "name": "Divul Sambol",
+    "ingredients": [
+      "Wood apple pulp",
+      "Grated coconut",
+      "Red onions",
+      "Green chillies",
+      "Dried red chillies",
+      "Salt",
+      "Sugar",
+      "Lime juice",
+      "Maldive fish flakes"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Low",
+    "vegetarian": false
+  },
+  {
+    "name": "Dallo Curry",
+    "ingredients": [
+      "Cuttlefish",
+      "Coconut milk",
+      "Onions",
+      "Garlic",
+      "Ginger",
+      "Green chillies",
+      "Curry leaves",
+      "Rampe",
+      "Turmeric powder",
+      "Chilli powder",
+      "Roasted curry powder",
+      "Tamarind paste",
+      "Salt",
+      "Oil"
+    ],
+    "cost_level": "Medium",
+    "protein_level": "High",
+    "vegetarian": false
+  },
+  {
+    "name": "Karawala Baduma",
+    "ingredients": [
+      "Dried fish",
+      "Onions",
+      "Green chillies",
+      "Garlic",
+      "Ginger",
+      "Dried red chillies",
+      "Curry leaves",
+      "Rampe",
+      "Turmeric powder",
+      "Chilli powder",
+      "Tamarind paste",
+      "Salt",
+      "Oil"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Medium",
+    "vegetarian": false
+  },
+  {
+    "name": "Samanala Maalu Curry",
+    "ingredients": [
+      "Canned sardines",
+      "Coconut milk",
+      "Onions",
+      "Green chillies",
+      "Curry leaves",
+      "Rampe",
+      "Turmeric powder",
+      "Chilli powder",
+      "Roasted curry powder",
+      "Goraka",
+      "Salt",
+      "Oil"
+    ],
+    "cost_level": "Low",
+    "protein_level": "High",
+    "vegetarian": false
+  },
+  {
+    "name": "Thosai",
+    "ingredients": [
+      "Rice",
+      "Urad dal",
+      "Fenugreek seeds",
+      "Salt",
+      "Water",
+      "Oil"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Medium",
+    "vegetarian": true
+  },
+  {
+    "name": "Idli",
+    "ingredients": [
+      "Rice",
+      "Urad dal",
+      "Salt",
+      "Water"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Medium",
+    "vegetarian": true
+  },
+  {
+    "name": "Ulundu Vada",
+    "ingredients": [
+      "Urad dal",
+      "Onions",
+      "Green chillies",
+      "Curry leaves",
+      "Ginger",
+      "Black pepper",
+      "Salt",
+      "Oil for deep frying"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Medium",
+    "vegetarian": true
+  },
+  {
+    "name": "Kola Kenda",
+    "ingredients": [
+      "Red rice",
+      "Gotukola/Hathawariya/Iramusu leaves",
+      "Grated coconut",
+      "Garlic",
+      "Salt",
+      "Water"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Low",
+    "vegetarian": true
+  },
+  {
+    "name": "Parippu Vada",
+    "ingredients": [
+      "Chana dal",
+      "Onions",
+      "Green chillies",
+      "Curry leaves",
+      "Ginger",
+      "Fennel seeds",
+      "Salt",
+      "Oil for deep frying"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Medium",
+    "vegetarian": true
+  },
+  {
+    "name": "Biththara Appa",
+    "ingredients": [
+      "Rice flour",
+      "Coconut milk",
+      "Yeast",
+      "Sugar",
+      "Salt",
+      "Water",
+      "Eggs",
+      "Oil"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Medium",
+    "vegetarian": false
+  },
+  {
+    "name": "Pol Sambol (Vegetarian)",
+    "ingredients": [
+      "Grated coconut",
+      "Red onions",
+      "Dried red chillies",
+      "Lime juice",
+      "Salt"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Low",
+    "vegetarian": true
+  },
+  {
+    "name": "Kiri Hodi",
+    "ingredients": [
+      "Coconut milk",
+      "Onions",
+      "Green chillies",
+      "Curry leaves",
+      "Rampe",
+      "Turmeric powder",
+      "Fenugreek seeds",
+      "Mustard seeds",
+      "Salt",
+      "Lime juice",
+      "Oil"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Low",
+    "vegetarian": true
+  },
+  {
+    "name": "Maalu Baduma",
+    "ingredients": [
+      "Fish steaks",
+      "Turmeric powder",
+      "Chilli powder",
+      "Salt",
+      "Lime juice",
+      "Oil for frying"
+    ],
+    "cost_level": "Medium",
+    "protein_level": "High",
+    "vegetarian": false
+  },
+  {
+    "name": "Kadala Curry",
+    "ingredients": [
+      "Chickpeas",
+      "Coconut milk",
+      "Onions",
+      "Garlic",
+      "Ginger",
+      "Green chillies",
+      "Curry leaves",
+      "Rampe",
+      "Turmeric powder",
+      "Chilli powder",
+      "Roasted curry powder",
+      "Salt",
+      "Oil"
+    ],
+    "cost_level": "Low",
+    "protein_level": "Medium",
+    "vegetarian": true
+  }
+]
