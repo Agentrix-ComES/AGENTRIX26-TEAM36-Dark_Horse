@@ -59,11 +59,12 @@ def heuristic_extraction(user_request: str) -> dict:
     shopping_mode = "Balanced"
     reasoning_parts = []
     
-    # 1. Budget extraction (looks for Rs. 15000, 15,000 LKR, LKR 10000, etc.)
+    # 1. Budget extraction (looks for Rs. 15000, 15,000 LKR, LKR 10000, under 5000, max 8000, etc.)
     budget_patterns = [
         r'(?:rs\.?|lkr)\s*(\d+(?:,\d+)*(?:\.\d+)?)',
         r'(\d+(?:,\d+)*(?:\.\d+)?)\s*(?:rs\.?|lkr)',
-        r'budget\s*(?:of|is|limit)?\s*(?:rs\.?|lkr)?\s*(\d+(?:,\d+)*(?:\.\d+)?)',
+        r'(?:budget|limit|max|maximum|cost|price)\s*(?:of|is|limit|to\s+be|at)?\s*(?:rs\.?|lkr)?\s*(\d+(?:,\d+)*(?:\.\d+)?)',
+        r'(?:under|below|within|less\s+than)\s*(?:rs\.?|lkr)?\s*(\d+(?:,\d+)*(?:\.\d+)?)',
     ]
     for pattern in budget_patterns:
         match = re.search(pattern, req_lower)
@@ -73,6 +74,20 @@ def heuristic_extraction(user_request: str) -> dict:
                 budget = float(val_str)
                 reasoning_parts.append(f"Extracted budget of Rs. {budget:,.2f} from text.")
                 break
+            except ValueError:
+                pass
+
+    # Heuristic fallback: if budget is still the default (10000.0), look for any standalone number >= 500
+    if budget == 10000.0:
+        all_numbers = re.findall(r'\b\d+(?:,\d+)*(?:\.\d+)?\b', req_lower)
+        for num_str in all_numbers:
+            val_clean = num_str.replace(',', '')
+            try:
+                val = float(val_clean)
+                if val >= 500.0:
+                    budget = val
+                    reasoning_parts.append(f"Heuristically extracted standalone large number Rs. {budget:,.2f} as budget.")
+                    break
             except ValueError:
                 pass
                 
