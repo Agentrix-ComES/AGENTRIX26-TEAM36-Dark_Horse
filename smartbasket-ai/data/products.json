@@ -1,0 +1,1037 @@
+[
+  {
+    "name": "Keeri Samba Rice 1kg",
+    "category": "Staples",
+    "prices": {
+      "Keells": 490.0,
+      "Cargills": 495.0,
+      "Sunil Stores": 470.0
+    }
+  },
+  {
+    "name": "Nadu Rice 1kg",
+    "category": "Staples",
+    "prices": {
+      "Keells": 380.0,
+      "Cargills": 385.0,
+      "Sunil Stores": 365.0
+    }
+  },
+  {
+    "name": "Red Raw Rice 1kg",
+    "category": "Staples",
+    "prices": {
+      "Keells": 395.0,
+      "Cargills": 400.0,
+      "Sunil Stores": 375.0
+    }
+  },
+  {
+    "name": "Basmati Rice 500g",
+    "category": "Staples",
+    "prices": {
+      "Keells": 650.0,
+      "Cargills": 645.0,
+      "Sunil Stores": 660.0
+    }
+  },
+  {
+    "name": "Red Lentils (Dhal) 1kg",
+    "category": "Staples",
+    "prices": {
+      "Keells": 480.0,
+      "Cargills": 485.0,
+      "Sunil Stores": 460.0
+    }
+  },
+  {
+    "name": "Green Gram 500g",
+    "category": "Staples",
+    "prices": {
+      "Keells": 420.0,
+      "Cargills": 425.0,
+      "Sunil Stores": 400.0
+    }
+  },
+  {
+    "name": "Wheat Flour 1kg",
+    "category": "Staples",
+    "prices": {
+      "Keells": 280.0,
+      "Cargills": 285.0,
+      "Sunil Stores": 270.0
+    }
+  },
+  {
+    "name": "Rice Flour 500g",
+    "category": "Staples",
+    "prices": {
+      "Keells": 180.0,
+      "Cargills": 185.0,
+      "Sunil Stores": 170.0
+    }
+  },
+  {
+    "name": "Gram Flour 250g",
+    "category": "Staples",
+    "prices": {
+      "Keells": 250.0,
+      "Cargills": 255.0,
+      "Sunil Stores": 240.0
+    }
+  },
+  {
+    "name": "White Sugar 1kg",
+    "category": "Staples",
+    "prices": {
+      "Keells": 350.0,
+      "Cargills": 355.0,
+      "Sunil Stores": 335.0
+    }
+  },
+  {
+    "name": "Brown Sugar 500g",
+    "category": "Staples",
+    "prices": {
+      "Keells": 200.0,
+      "Cargills": 205.0,
+      "Sunil Stores": 190.0
+    }
+  },
+  {
+    "name": "Table Salt 500g",
+    "category": "Staples",
+    "prices": {
+      "Keells": 80.0,
+      "Cargills": 82.0,
+      "Sunil Stores": 75.0
+    }
+  },
+  {
+    "name": "Spaghetti 400g",
+    "category": "Staples",
+    "prices": {
+      "Keells": 320.0,
+      "Cargills": 325.0,
+      "Sunil Stores": 315.0
+    }
+  },
+  {
+    "name": "Instant Noodles (pack of 5)",
+    "category": "Staples",
+    "prices": {
+      "Keells": 450.0,
+      "Cargills": 445.0,
+      "Sunil Stores": 455.0
+    }
+  },
+  {
+    "name": "Rolled Oats 500g",
+    "category": "Staples",
+    "prices": {
+      "Keells": 550.0,
+      "Cargills": 555.0,
+      "Sunil Stores": 540.0
+    }
+  },
+  {
+    "name": "Carrot 500g",
+    "category": "Vegetables",
+    "prices": {
+      "Keells": 180.0,
+      "Cargills": 185.0,
+      "Sunil Stores": 165.0
+    }
+  },
+  {
+    "name": "Leeks 500g",
+    "category": "Vegetables",
+    "prices": {
+      "Keells": 190.0,
+      "Cargills": 195.0,
+      "Sunil Stores": 175.0
+    }
+  },
+  {
+    "name": "Potato 1kg",
+    "category": "Vegetables",
+    "prices": {
+      "Keells": 350.0,
+      "Cargills": 355.0,
+      "Sunil Stores": 330.0
+    }
+  },
+  {
+    "name": "Pumpkin 500g",
+    "category": "Vegetables",
+    "prices": {
+      "Keells": 150.0,
+      "Cargills": 155.0,
+      "Sunil Stores": 135.0
+    }
+  },
+  {
+    "name": "Bitter Gourd 250g",
+    "category": "Vegetables",
+    "prices": {
+      "Keells": 120.0,
+      "Cargills": 125.0,
+      "Sunil Stores": 105.0
+    }
+  },
+  {
+    "name": "Okra 250g",
+    "category": "Vegetables",
+    "prices": {
+      "Keells": 110.0,
+      "Cargills": 115.0,
+      "Sunil Stores": 95.0
+    }
+  },
+  {
+    "name": "Tomato 500g",
+    "category": "Vegetables",
+    "prices": {
+      "Keells": 220.0,
+      "Cargills": 225.0,
+      "Sunil Stores": 200.0
+    }
+  },
+  {
+    "name": "Red Onion 500g",
+    "category": "Vegetables",
+    "prices": {
+      "Keells": 280.0,
+      "Cargills": 285.0,
+      "Sunil Stores": 260.0
+    }
+  },
+  {
+    "name": "Big Onion 1kg",
+    "category": "Vegetables",
+    "prices": {
+      "Keells": 300.0,
+      "Cargills": 305.0,
+      "Sunil Stores": 280.0
+    }
+  },
+  {
+    "name": "Green Chili 100g",
+    "category": "Vegetables",
+    "prices": {
+      "Keells": 100.0,
+      "Cargills": 105.0,
+      "Sunil Stores": 90.0
+    }
+  },
+  {
+    "name": "Bell Pepper (Green) 250g",
+    "category": "Vegetables",
+    "prices": {
+      "Keells": 250.0,
+      "Cargills": 255.0,
+      "Sunil Stores": 230.0
+    }
+  },
+  {
+    "name": "Cabbage 500g",
+    "category": "Vegetables",
+    "prices": {
+      "Keells": 160.0,
+      "Cargills": 165.0,
+      "Sunil Stores": 145.0
+    }
+  },
+  {
+    "name": "Beans 250g",
+    "category": "Vegetables",
+    "prices": {
+      "Keells": 130.0,
+      "Cargills": 135.0,
+      "Sunil Stores": 115.0
+    }
+  },
+  {
+    "name": "Brinjal 500g",
+    "category": "Vegetables",
+    "prices": {
+      "Keells": 170.0,
+      "Cargills": 175.0,
+      "Sunil Stores": 155.0
+    }
+  },
+  {
+    "name": "Cucumber 500g",
+    "category": "Vegetables",
+    "prices": {
+      "Keells": 140.0,
+      "Cargills": 145.0,
+      "Sunil Stores": 125.0
+    }
+  },
+  {
+    "name": "Garlic 250g",
+    "category": "Vegetables",
+    "prices": {
+      "Keells": 200.0,
+      "Cargills": 205.0,
+      "Sunil Stores": 185.0
+    }
+  },
+  {
+    "name": "Ginger 250g",
+    "category": "Vegetables",
+    "prices": {
+      "Keells": 220.0,
+      "Cargills": 225.0,
+      "Sunil Stores": 200.0
+    }
+  },
+  {
+    "name": "Lime 250g",
+    "category": "Vegetables",
+    "prices": {
+      "Keells": 180.0,
+      "Cargills": 185.0,
+      "Sunil Stores": 165.0
+    }
+  },
+  {
+    "name": "Capsicum 250g",
+    "category": "Vegetables",
+    "prices": {
+      "Keells": 260.0,
+      "Cargills": 265.0,
+      "Sunil Stores": 240.0
+    }
+  },
+  {
+    "name": "Beetroot 500g",
+    "category": "Vegetables",
+    "prices": {
+      "Keells": 190.0,
+      "Cargills": 195.0,
+      "Sunil Stores": 175.0
+    }
+  },
+  {
+    "name": "Radish 250g",
+    "category": "Vegetables",
+    "prices": {
+      "Keells": 110.0,
+      "Cargills": 115.0,
+      "Sunil Stores": 95.0
+    }
+  },
+  {
+    "name": "Snake Gourd 500g",
+    "category": "Vegetables",
+    "prices": {
+      "Keells": 160.0,
+      "Cargills": 165.0,
+      "Sunil Stores": 145.0
+    }
+  },
+  {
+    "name": "Drumsticks 250g",
+    "category": "Vegetables",
+    "prices": {
+      "Keells": 140.0,
+      "Cargills": 145.0,
+      "Sunil Stores": 125.0
+    }
+  },
+  {
+    "name": "Ash Plantain 500g",
+    "category": "Vegetables",
+    "prices": {
+      "Keells": 170.0,
+      "Cargills": 175.0,
+      "Sunil Stores": 155.0
+    }
+  },
+  {
+    "name": "Curry Leaves 50g",
+    "category": "Vegetables",
+    "prices": {
+      "Keells": 50.0,
+      "Cargills": 55.0,
+      "Sunil Stores": 40.0
+    }
+  },
+  {
+    "name": "Banana (Ambul) 500g",
+    "category": "Fruits",
+    "prices": {
+      "Keells": 150.0,
+      "Cargills": 155.0,
+      "Sunil Stores": 135.0
+    }
+  },
+  {
+    "name": "Papaya 1kg",
+    "category": "Fruits",
+    "prices": {
+      "Keells": 280.0,
+      "Cargills": 285.0,
+      "Sunil Stores": 260.0
+    }
+  },
+  {
+    "name": "Mango (Karuthakolomban) 500g",
+    "category": "Fruits",
+    "prices": {
+      "Keells": 350.0,
+      "Cargills": 355.0,
+      "Sunil Stores": 330.0
+    }
+  },
+  {
+    "name": "Pineapple 1kg",
+    "category": "Fruits",
+    "prices": {
+      "Keells": 400.0,
+      "Cargills": 405.0,
+      "Sunil Stores": 380.0
+    }
+  },
+  {
+    "name": "Orange (Imported) 500g",
+    "category": "Fruits",
+    "prices": {
+      "Keells": 550.0,
+      "Cargills": 545.0,
+      "Sunil Stores": 560.0
+    }
+  },
+  {
+    "name": "Chicken Breast 500g",
+    "category": "Meat & Seafood",
+    "prices": {
+      "Keells": 750.0,
+      "Cargills": 760.0,
+      "Sunil Stores": 740.0
+    }
+  },
+  {
+    "name": "Whole Chicken 1kg",
+    "category": "Meat & Seafood",
+    "prices": {
+      "Keells": 1400.0,
+      "Cargills": 1420.0,
+      "Sunil Stores": 1380.0
+    }
+  },
+  {
+    "name": "Chicken Drumsticks 500g",
+    "category": "Meat & Seafood",
+    "prices": {
+      "Keells": 680.0,
+      "Cargills": 690.0,
+      "Sunil Stores": 670.0
+    }
+  },
+  {
+    "name": "Fresh Sardine Fish 500g",
+    "category": "Meat & Seafood",
+    "prices": {
+      "Keells": 450.0,
+      "Cargills": 460.0,
+      "Sunil Stores": 430.0
+    }
+  },
+  {
+    "name": "Tuna Fish (Steaks) 500g",
+    "category": "Meat & Seafood",
+    "prices": {
+      "Keells": 950.0,
+      "Cargills": 960.0,
+      "Sunil Stores": 930.0
+    }
+  },
+  {
+    "name": "Prawns (Medium) 250g",
+    "category": "Meat & Seafood",
+    "prices": {
+      "Keells": 800.0,
+      "Cargills": 810.0,
+      "Sunil Stores": 780.0
+    }
+  },
+  {
+    "name": "Eggs (Brown) 6 pack",
+    "category": "Dairy & Eggs",
+    "prices": {
+      "Keells": 380.0,
+      "Cargills": 385.0,
+      "Sunil Stores": 370.0
+    }
+  },
+  {
+    "name": "Eggs (White) 6 pack",
+    "category": "Dairy & Eggs",
+    "prices": {
+      "Keells": 370.0,
+      "Cargills": 375.0,
+      "Sunil Stores": 360.0
+    }
+  },
+  {
+    "name": "Mackerel Fish 500g",
+    "category": "Meat & Seafood",
+    "prices": {
+      "Keells": 700.0,
+      "Cargills": 710.0,
+      "Sunil Stores": 680.0
+    }
+  },
+  {
+    "name": "Beef Cubes 500g",
+    "category": "Meat & Seafood",
+    "prices": {
+      "Keells": 1200.0,
+      "Cargills": 1220.0,
+      "Sunil Stores": 1180.0
+    }
+  },
+  {
+    "name": "Anchor Milk Powder 400g",
+    "category": "Dairy",
+    "prices": {
+      "Keells": 1250.0,
+      "Cargills": 1245.0,
+      "Sunil Stores": 1260.0
+    }
+  },
+  {
+    "name": "Highland Milk Powder 400g",
+    "category": "Dairy",
+    "prices": {
+      "Keells": 1200.0,
+      "Cargills": 1195.0,
+      "Sunil Stores": 1210.0
+    }
+  },
+  {
+    "name": "Fresh Milk (Highland) 1L",
+    "category": "Dairy",
+    "prices": {
+      "Keells": 380.0,
+      "Cargills": 385.0,
+      "Sunil Stores": 375.0
+    }
+  },
+  {
+    "name": "Yogurt (Highland) 4 pack",
+    "category": "Dairy",
+    "prices": {
+      "Keells": 280.0,
+      "Cargills": 285.0,
+      "Sunil Stores": 275.0
+    }
+  },
+  {
+    "name": "Cheese Slices (Kraft) 200g",
+    "category": "Dairy",
+    "prices": {
+      "Keells": 750.0,
+      "Cargills": 745.0,
+      "Sunil Stores": 760.0
+    }
+  },
+  {
+    "name": "Astra Margarine 250g",
+    "category": "Dairy",
+    "prices": {
+      "Keells": 320.0,
+      "Cargills": 325.0,
+      "Sunil Stores": 315.0
+    }
+  },
+  {
+    "name": "Butter (Anchor) 100g",
+    "category": "Dairy",
+    "prices": {
+      "Keells": 450.0,
+      "Cargills": 445.0,
+      "Sunil Stores": 455.0
+    }
+  },
+  {
+    "name": "Processed Cheese (Pelwatte) 200g",
+    "category": "Dairy",
+    "prices": {
+      "Keells": 680.0,
+      "Cargills": 675.0,
+      "Sunil Stores": 690.0
+    }
+  },
+  {
+    "name": "Fresh Cream (Anchor) 200ml",
+    "category": "Dairy",
+    "prices": {
+      "Keells": 520.0,
+      "Cargills": 515.0,
+      "Sunil Stores": 530.0
+    }
+  },
+  {
+    "name": "Curd (Buffalo) 500g",
+    "category": "Dairy",
+    "prices": {
+      "Keells": 300.0,
+      "Cargills": 305.0,
+      "Sunil Stores": 290.0
+    }
+  },
+  {
+    "name": "Turmeric Powder 100g",
+    "category": "Spices",
+    "prices": {
+      "Keells": 250.0,
+      "Cargills": 255.0,
+      "Sunil Stores": 240.0
+    }
+  },
+  {
+    "name": "Chili Powder 100g",
+    "category": "Spices",
+    "prices": {
+      "Keells": 220.0,
+      "Cargills": 225.0,
+      "Sunil Stores": 210.0
+    }
+  },
+  {
+    "name": "Roasted Curry Powder 100g",
+    "category": "Spices",
+    "prices": {
+      "Keells": 280.0,
+      "Cargills": 285.0,
+      "Sunil Stores": 270.0
+    }
+  },
+  {
+    "name": "Unroasted Curry Powder 100g",
+    "category": "Spices",
+    "prices": {
+      "Keells": 270.0,
+      "Cargills": 275.0,
+      "Sunil Stores": 260.0
+    }
+  },
+  {
+    "name": "Cumin Seeds 50g",
+    "category": "Spices",
+    "prices": {
+      "Keells": 180.0,
+      "Cargills": 185.0,
+      "Sunil Stores": 170.0
+    }
+  },
+  {
+    "name": "Coriander Seeds 100g",
+    "category": "Spices",
+    "prices": {
+      "Keells": 150.0,
+      "Cargills": 155.0,
+      "Sunil Stores": 140.0
+    }
+  },
+  {
+    "name": "Black Pepper Powder 50g",
+    "category": "Spices",
+    "prices": {
+      "Keells": 350.0,
+      "Cargills": 355.0,
+      "Sunil Stores": 340.0
+    }
+  },
+  {
+    "name": "Cardamom 20g",
+    "category": "Spices",
+    "prices": {
+      "Keells": 400.0,
+      "Cargills": 405.0,
+      "Sunil Stores": 390.0
+    }
+  },
+  {
+    "name": "Cinnamon Sticks 50g",
+    "category": "Spices",
+    "prices": {
+      "Keells": 200.0,
+      "Cargills": 205.0,
+      "Sunil Stores": 190.0
+    }
+  },
+  {
+    "name": "Cloves 20g",
+    "category": "Spices",
+    "prices": {
+      "Keells": 280.0,
+      "Cargills": 285.0,
+      "Sunil Stores": 270.0
+    }
+  },
+  {
+    "name": "Mustard Seeds 100g",
+    "category": "Spices",
+    "prices": {
+      "Keells": 120.0,
+      "Cargills": 125.0,
+      "Sunil Stores": 110.0
+    }
+  },
+  {
+    "name": "Garam Masala 50g",
+    "category": "Spices",
+    "prices": {
+      "Keells": 290.0,
+      "Cargills": 295.0,
+      "Sunil Stores": 280.0
+    }
+  },
+  {
+    "name": "Tomato Sauce (Kist) 400g",
+    "category": "Condiments",
+    "prices": {
+      "Keells": 420.0,
+      "Cargills": 415.0,
+      "Sunil Stores": 425.0
+    }
+  },
+  {
+    "name": "Chili Sauce (Kist) 400g",
+    "category": "Condiments",
+    "prices": {
+      "Keells": 450.0,
+      "Cargills": 445.0,
+      "Sunil Stores": 455.0
+    }
+  },
+  {
+    "name": "Soy Sauce (Maggi) 200ml",
+    "category": "Condiments",
+    "prices": {
+      "Keells": 300.0,
+      "Cargills": 295.0,
+      "Sunil Stores": 305.0
+    }
+  },
+  {
+    "name": "Fresh Coconut (Medium)",
+    "category": "Coconuts",
+    "prices": {
+      "Keells": 150.0,
+      "Cargills": 155.0,
+      "Sunil Stores": 130.0
+    }
+  },
+  {
+    "name": "Keells Coconut Milk 400ml",
+    "category": "Coconuts",
+    "prices": {
+      "Keells": 280.0,
+      "Cargills": 285.0,
+      "Sunil Stores": 275.0
+    }
+  },
+  {
+    "name": "Fortune Coconut Oil 750ml",
+    "category": "Cooking Oils",
+    "prices": {
+      "Keells": 950.0,
+      "Cargills": 960.0,
+      "Sunil Stores": 940.0
+    }
+  },
+  {
+    "name": "Fortune Sunflower Oil 1L",
+    "category": "Cooking Oils",
+    "prices": {
+      "Keells": 1100.0,
+      "Cargills": 1110.0,
+      "Sunil Stores": 1090.0
+    }
+  },
+  {
+    "name": "Soya Vegetable Oil 1L",
+    "category": "Cooking Oils",
+    "prices": {
+      "Keells": 1050.0,
+      "Cargills": 1060.0,
+      "Sunil Stores": 1040.0
+    }
+  },
+  {
+    "name": "Anchor Ghee 200g",
+    "category": "Cooking Oils",
+    "prices": {
+      "Keells": 800.0,
+      "Cargills": 795.0,
+      "Sunil Stores": 810.0
+    }
+  },
+  {
+    "name": "Palm Oil 1L",
+    "category": "Cooking Oils",
+    "prices": {
+      "Keells": 900.0,
+      "Cargills": 910.0,
+      "Sunil Stores": 890.0
+    }
+  },
+  {
+    "name": "Dilmah Black Tea (Premium) 100g",
+    "category": "Tea & Coffee",
+    "prices": {
+      "Keells": 480.0,
+      "Cargills": 475.0,
+      "Sunil Stores": 490.0
+    }
+  },
+  {
+    "name": "Lipton Yellow Label Tea 100g",
+    "category": "Tea & Coffee",
+    "prices": {
+      "Keells": 420.0,
+      "Cargills": 415.0,
+      "Sunil Stores": 430.0
+    }
+  },
+  {
+    "name": "Nescafe Classic Coffee 50g",
+    "category": "Tea & Coffee",
+    "prices": {
+      "Keells": 550.0,
+      "Cargills": 545.0,
+      "Sunil Stores": 560.0
+    }
+  },
+  {
+    "name": "Harischandra Coffee 100g",
+    "category": "Tea & Coffee",
+    "prices": {
+      "Keells": 300.0,
+      "Cargills": 295.0,
+      "Sunil Stores": 310.0
+    }
+  },
+  {
+    "name": "Milo Powder 200g",
+    "category": "Beverages",
+    "prices": {
+      "Keells": 650.0,
+      "Cargills": 645.0,
+      "Sunil Stores": 660.0
+    }
+  },
+  {
+    "name": "Coca-Cola 1.5L",
+    "category": "Beverages",
+    "prices": {
+      "Keells": 320.0,
+      "Cargills": 325.0,
+      "Sunil Stores": 315.0
+    }
+  },
+  {
+    "name": "MD Orange Juice 1L",
+    "category": "Beverages",
+    "prices": {
+      "Keells": 400.0,
+      "Cargills": 395.0,
+      "Sunil Stores": 410.0
+    }
+  },
+  {
+    "name": "Elephant House Cream Soda 1.5L",
+    "category": "Beverages",
+    "prices": {
+      "Keells": 300.0,
+      "Cargills": 305.0,
+      "Sunil Stores": 295.0
+    }
+  },
+  {
+    "name": "Samahan Herbal Tea (10 sachets)",
+    "category": "Beverages",
+    "prices": {
+      "Keells": 250.0,
+      "Cargills": 245.0,
+      "Sunil Stores": 255.0
+    }
+  },
+  {
+    "name": "Fresh Coconut Water 500ml",
+    "category": "Beverages",
+    "prices": {
+      "Keells": 180.0,
+      "Cargills": 185.0,
+      "Sunil Stores": 160.0
+    }
+  },
+  {
+    "name": "Munchee Super Cream Cracker 250g",
+    "category": "Snacks & Bakery",
+    "prices": {
+      "Keells": 220.0,
+      "Cargills": 215.0,
+      "Sunil Stores": 225.0
+    }
+  },
+  {
+    "name": "Maliban Gold Marie 200g",
+    "category": "Snacks & Bakery",
+    "prices": {
+      "Keells": 180.0,
+      "Cargills": 175.0,
+      "Sunil Stores": 185.0
+    }
+  },
+  {
+    "name": "Gardenia White Bread 450g",
+    "category": "Snacks & Bakery",
+    "prices": {
+      "Keells": 250.0,
+      "Cargills": 255.0,
+      "Sunil Stores": 245.0
+    }
+  },
+  {
+    "name": "Samaposha Cereal 200g",
+    "category": "Snacks & Bakery",
+    "prices": {
+      "Keells": 320.0,
+      "Cargills": 315.0,
+      "Sunil Stores": 325.0
+    }
+  },
+  {
+    "name": "Munchee Chocolate Biscuits 150g",
+    "category": "Snacks & Bakery",
+    "prices": {
+      "Keells": 200.0,
+      "Cargills": 195.0,
+      "Sunil Stores": 205.0
+    }
+  },
+  {
+    "name": "Kist Mixed Fruit Jam 300g",
+    "category": "Condiments",
+    "prices": {
+      "Keells": 400.0,
+      "Cargills": 395.0,
+      "Sunil Stores": 410.0
+    }
+  },
+  {
+    "name": "Maggi Chicken Stock Cubes (12 pack)",
+    "category": "Condiments",
+    "prices": {
+      "Keells": 280.0,
+      "Cargills": 275.0,
+      "Sunil Stores": 285.0
+    }
+  },
+  {
+    "name": "Canned Sardines (Prima) 125g",
+    "category": "Canned/Packaged Goods",
+    "prices": {
+      "Keells": 220.0,
+      "Cargills": 215.0,
+      "Sunil Stores": 225.0
+    }
+  },
+  {
+    "name": "Canned Tuna (Prima) 185g",
+    "category": "Canned/Packaged Goods",
+    "prices": {
+      "Keells": 450.0,
+      "Cargills": 445.0,
+      "Sunil Stores": 455.0
+    }
+  },
+  {
+    "name": "Baked Beans (Heinz) 415g",
+    "category": "Canned/Packaged Goods",
+    "prices": {
+      "Keells": 380.0,
+      "Cargills": 375.0,
+      "Sunil Stores": 390.0
+    }
+  },
+  {
+    "name": "Pasta Sauce (Knorr) 300g",
+    "category": "Condiments",
+    "prices": {
+      "Keells": 500.0,
+      "Cargills": 495.0,
+      "Sunil Stores": 510.0
+    }
+  },
+  {
+    "name": "Green Peas (Canned) 400g",
+    "category": "Canned/Packaged Goods",
+    "prices": {
+      "Keells": 320.0,
+      "Cargills": 315.0,
+      "Sunil Stores": 325.0
+    }
+  },
+  {
+    "name": "Corn Flakes (Kellogg's) 275g",
+    "category": "Breakfast Cereals",
+    "prices": {
+      "Keells": 700.0,
+      "Cargills": 695.0,
+      "Sunil Stores": 710.0
+    }
+  },
+  {
+    "name": "Honey (Local) 250g",
+    "category": "Condiments",
+    "prices": {
+      "Keells": 600.0,
+      "Cargills": 595.0,
+      "Sunil Stores": 610.0
+    }
+  },
+  {
+    "name": "Vinegar (MD) 500ml",
+    "category": "Condiments",
+    "prices": {
+      "Keells": 180.0,
+      "Cargills": 175.0,
+      "Sunil Stores": 185.0
+    }
+  },
+  {
+    "name": "Knorr Chicken Soup Powder 50g",
+    "category": "Condiments",
+    "prices": {
+      "Keells": 150.0,
+      "Cargills": 145.0,
+      "Sunil Stores": 155.0
+    }
+  },
+  {
+    "name": "Kothalahimbutu Tea (20 bags)",
+    "category": "Tea & Coffee",
+    "prices": {
+      "Keells": 350.0,
+      "Cargills": 345.0,
+      "Sunil Stores": 360.0
+    }
+  },
+  {
+    "name": "Ginger Beer (Elephant House) 1.5L",
+    "category": "Beverages",
+    "prices": {
+      "Keells": 300.0,
+      "Cargills": 305.0,
+      "Sunil Stores": 295.0
+    }
+  }
+]

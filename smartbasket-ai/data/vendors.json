@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Keells",
+    "distance": 1.2,
+    "rating": 4.5
+  },
+  {
+    "name": "Cargills",
+    "distance": 2.5,
+    "rating": 4.2
+  },
+  {
+    "name": "Sunil Stores",
+    "distance": 0.8,
+    "rating": 3.9
+  }
+]
