@@ -349,17 +349,32 @@ def main() -> None:
                         result = app.invoke({"user_request": user_query})
                         
                         st.session_state.last_result = result
-                        status_placeholder.success("🚀 Optimization Matrices Restructured Successfully!")
+                        intent = result.get("intent", "meal_planning")
                         
-                        stores_list = result.get('shopping_plan', {}).get('stores_visited', [])
-                        stores_str = ", ".join(stores_list) if stores_list else "Selected stores"
-                        response_text = (
-                            f"I have successfully generated your customized SmartBasket plan. "
-                            f"The total optimized cost is **Rs. {result.get('total_cost', 0.0):,.2f} LKR** shopping from **{stores_str}**.\n\n"
-                            f"Please review the detailed tabs on the right dashboard to view the Meal Schedule, complete side-by-side grocery comparison, and checklist."
-                        )
-                        st.session_state.messages.append({"role": "assistant", "content": response_text})
-                        st.write(response_text)
+                        if intent in ["greeting", "help", "general_conversation"]:
+                            status_placeholder.success("🚀 Request processed successfully!")
+                            response_text = result.get("reasoning", "")
+                            st.session_state.messages.append({"role": "assistant", "content": response_text})
+                            st.write(response_text)
+                        else:
+                            status_placeholder.success("🚀 Optimization Matrices Restructured Successfully!")
+                            stores_list = result.get('shopping_plan', {}).get('stores_visited', [])
+                            stores_str = ", ".join(stores_list) if stores_list else "Selected stores"
+                            
+                            if intent == "shopping_list":
+                                response_text = (
+                                    f"I have successfully optimized your requested grocery list. "
+                                    f"The total optimized cost is **Rs. {result.get('total_cost', 0.0):,.2f} LKR** shopping from **{stores_str}**.\n\n"
+                                    f"Please review the detailed tabs on the right dashboard to view the complete side-by-side grocery comparison and checklist."
+                                )
+                            else:
+                                response_text = (
+                                    f"I have successfully generated your customized SmartBasket plan. "
+                                    f"The total optimized cost is **Rs. {result.get('total_cost', 0.0):,.2f} LKR** shopping from **{stores_str}**.\n\n"
+                                    f"Please review the detailed tabs on the right dashboard to view the Meal Schedule, complete side-by-side grocery comparison, and checklist."
+                                )
+                            st.session_state.messages.append({"role": "assistant", "content": response_text})
+                            st.write(response_text)
                         
                     except Exception as e:
                         status_placeholder.error(f"❌ Core Exception Identified: {e}")
@@ -372,14 +387,16 @@ def main() -> None:
         st.markdown("### 📊 Live Optimization Matrix Workspace")
         
         result = st.session_state.last_result
-        if not result:
+        intent = result.get("intent", "") if result else ""
+        
+        if not result or intent in ["greeting", "help", "general_conversation"]:
             st.markdown(
                 """
                 <div style="background-color: #0F172A; border: 2px dashed #334155; border-radius: 16px; padding: 75px 40px; text-align: center; margin-top: 1rem;">
                     <span style="font-size: 3.5rem;">🧠</span>
                     <h4 style="margin: 15px 0 5px 0; color: #FFFFFF !important; font-weight: 700;">Optimization Profile Suspended</h4>
                     <p style="font-size: 0.9rem; max-width: 440px; margin: 0 auto; color: #94A3B8 !important; line-height:1.6;">
-                        Initiate a sequence via the strategist node interface on the left to display automated store pricing matrices.
+                        Initiate a sequence via the strategist node interface on the left (e.g. <i>"Plan meals for a family of 4"</i> or <i>"Shopping list for 1kg rice, 500g dhal"</i>) to display automated store pricing matrices.
                     </p>
                 </div>
                 """,
@@ -408,48 +425,56 @@ def main() -> None:
             # Inter-dashboard Gradient Divider Line
             st.markdown('<div class="gradient-divider"></div>', unsafe_allow_html=True)
 
-            tab1, tab2, tab3 = st.tabs(["🗓️ Targeted Daily Schedule", "🛒 Retailer Price Matrix", "📋 Stockroom Verification"])
-            
-            # TAB 1: Structural Schedule Mapping
-            with tab1:
-                st.markdown("<p style='font-size:1rem; font-weight:700; color:#E2E8F0; margin: 12px 0;'>Automated Caloric Distribution Schedule</p>", unsafe_allow_html=True)
-                meal_plan = result.get("meal_plan", [])
+            if intent == "shopping_list":
+                tab_basket, tab_checklist = st.tabs(["🛒 Retailer Price Matrix", "📋 Stockroom Verification"])
+                tab2 = tab_basket
+                tab3 = tab_checklist
+            else:
+                tab_schedule, tab_basket, tab_checklist = st.tabs(["🗓️ Targeted Daily Schedule", "🛒 Retailer Price Matrix", "📋 Stockroom Verification"])
+                tab1 = tab_schedule
+                tab2 = tab_basket
+                tab3 = tab_checklist
                 
-                if meal_plan:
-                    grouped_plan = {}
-                    for item in meal_plan:
-                        day = item.get("day", 1)
-                        if day not in grouped_plan:
-                            grouped_plan[day] = []
-                        grouped_plan[day].append(item)
+                # TAB 1: Structural Schedule Mapping
+                with tab1:
+                    st.markdown("<p style='font-size:1rem; font-weight:700; color:#E2E8F0; margin: 12px 0;'>Automated Caloric Distribution Schedule</p>", unsafe_allow_html=True)
+                    meal_plan = result.get("meal_plan", [])
                     
-                    for d in sorted(grouped_plan.keys()):
-                        st.markdown(f"**🗓️ Segment Timeline Horizon: Day {d}**")
-                        day_meals = grouped_plan[d]
+                    if meal_plan:
+                        grouped_plan = {}
+                        for item in meal_plan:
+                            day = item.get("day", 1)
+                            if day not in grouped_plan:
+                                grouped_plan[day] = []
+                            grouped_plan[day].append(item)
                         
-                        b_list = [m for m in day_meals if m.get("meal", "").lower() == "breakfast"]
-                        l_list = [m for m in day_meals if m.get("meal", "").lower() == "lunch"]
-                        d_list = [m for m in day_meals if m.get("meal", "").lower() == "dinner"]
-                        
-                        cols = st.columns(3)
-                        with cols[0]:
-                            st.markdown('<div class="schedule-card"><span class="meal-tag tag-breakfast">Breakfast</span>', unsafe_allow_html=True)
-                            for m in b_list:
-                                st.markdown(f"<p style='margin: 0 0 6px 0; font-size:0.88rem; color:#94A3B8 !important;'>• {m.get('recipe')}</p>", unsafe_allow_html=True)
-                            st.markdown('</div>', unsafe_allow_html=True)
-                        with cols[1]:
-                            st.markdown('<div class="schedule-card"><span class="meal-tag tag-lunch">Lunch</span>', unsafe_allow_html=True)
-                            for m in l_list:
-                                st.markdown(f"<p style='margin: 0 0 6px 0; font-size:0.88rem; color:#94A3B8 !important;'>• {m.get('recipe')}</p>", unsafe_allow_html=True)
-                            st.markdown('</div>', unsafe_allow_html=True)
-                        with cols[2]:
-                            st.markdown('<div class="schedule-card"><span class="meal-tag tag-dinner">Dinner</span>', unsafe_allow_html=True)
-                            for m in d_list:
-                                st.markdown(f"<p style='margin: 0 0 6px 0; font-size:0.88rem; color:#94A3B8 !important;'>• {m.get('recipe')}</p>", unsafe_allow_html=True)
-                            st.markdown('</div>', unsafe_allow_html=True)
-                        st.markdown('<div style="margin-bottom: 1rem;"></div>', unsafe_allow_html=True)
-                else:
-                    st.warning("No structural calendar schedules mapped.")
+                        for d in sorted(grouped_plan.keys()):
+                            st.markdown(f"**🗓️ Segment Timeline Horizon: Day {d}**")
+                            day_meals = grouped_plan[d]
+                            
+                            b_list = [m for m in day_meals if m.get("meal", "").lower() == "breakfast"]
+                            l_list = [m for m in day_meals if m.get("meal", "").lower() == "lunch"]
+                            d_list = [m for m in day_meals if m.get("meal", "").lower() == "dinner"]
+                            
+                            cols = st.columns(3)
+                            with cols[0]:
+                                st.markdown('<div class="schedule-card"><span class="meal-tag tag-breakfast">Breakfast</span>', unsafe_allow_html=True)
+                                for m in b_list:
+                                    st.markdown(f"<p style='margin: 0 0 6px 0; font-size:0.88rem; color:#94A3B8 !important;'>• {m.get('recipe')}</p>", unsafe_allow_html=True)
+                                st.markdown('</div>', unsafe_allow_html=True)
+                            with cols[1]:
+                                st.markdown('<div class="schedule-card"><span class="meal-tag tag-lunch">Lunch</span>', unsafe_allow_html=True)
+                                for m in l_list:
+                                    st.markdown(f"<p style='margin: 0 0 6px 0; font-size:0.88rem; color:#94A3B8 !important;'>• {m.get('recipe')}</p>", unsafe_allow_html=True)
+                                st.markdown('</div>', unsafe_allow_html=True)
+                            with cols[2]:
+                                st.markdown('<div class="schedule-card"><span class="meal-tag tag-dinner">Dinner</span>', unsafe_allow_html=True)
+                                for m in d_list:
+                                    st.markdown(f"<p style='margin: 0 0 6px 0; font-size:0.88rem; color:#94A3B8 !important;'>• {m.get('recipe')}</p>", unsafe_allow_html=True)
+                                st.markdown('</div>', unsafe_allow_html=True)
+                            st.markdown('<div style="margin-bottom: 1rem;"></div>', unsafe_allow_html=True)
+                    else:
+                        st.warning("No structural calendar schedules mapped.")
 
             # TAB 2: Clean Cross-Comparison Supplier Table
             with tab2:
