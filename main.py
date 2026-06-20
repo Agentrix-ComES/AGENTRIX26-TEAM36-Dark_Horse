@@ -1,0 +1,802 @@
+import json
+from pathlib import Path
+from uuid import uuid4
+
+from fastapi.responses import FileResponse
+from datetime import datetime
+from typing import Literal, Optional
+
+from fastapi import FastAPI, Depends, HTTPException, Query
+from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
+
+from database import Base, engine, get_db
+from models import (
+    AgentRun,
+    ChatMessage,
+    ChatSession,
+    ConversationMemory,
+    ImportRun,
+    Price,
+    PriceHistory,
+    Product,
+    Recipe,
+    Shop,
+)
+from planner import create_grocery_plan
+from gemini_agent import generate_ai_report
+from ai_service import ai_is_configured, fast_model, planning_model
+from graph.workflow import grocery_workflow
+from morning_price_bot import import_price_csv
+
+
+BASE_DIR = Path(__file__).resolve().parent
+DEMO_FEED_DIR = BASE_DIR / "data" / "demo_feeds"
+
+Base.metadata.create_all(bind=engine)
+
+app = FastAPI(
+    title="SmartBasket AI",
+    description="AI Grocery Planning and Smart Shopping Assistant for Sri Lanka",
+    version="1.0.0"
+)
+
+@app.get("/app")
+def open_frontend():
+    return FileResponse(BASE_DIR / "frontend" / "index.html")
+
+class PriceUpdateRequest(BaseModel):
+    shop_id: int
+    product_id: int
+    price_per_unit: float = Field(gt=0)
+    available: bool = True
+
+
+def choose_recipe_by_dinner_idea(db: Session, dinner_idea: str):
+    """
+    Selects the best matching recipe from the recipe database.
+    This is simple keyword matching for MVP.
+    Later we can improve this using embeddings/RAG.
+    """
+
+    idea = dinner_idea.lower().strip()
+    recipes = db.query(Recipe).all()
+
+    if not recipes:
+        return None, "No recipes found in database."
+
+    if "chicken" in idea:
+        recipe = db.query(Recipe).filter(Recipe.name.ilike("%chicken%")).first()
+        if recipe:
+            return recipe, "Selected because the dinner idea contains 'chicken'."
+
+    if "egg" in idea or "fried rice" in idea:
+        recipe = db.query(Recipe).filter(Recipe.name.ilike("%egg%")).first()
+        if recipe:
+            return recipe, "Selected because the dinner idea matches egg/fried rice."
+
+    if "soya" in idea or "vegetarian" in idea or "veg" in idea:
+        recipe = db.query(Recipe).filter(Recipe.name.ilike("%soya%")).first()
+        if recipe:
+            return recipe, "Selected because the dinner idea matches soya/vegetarian."
+
+    idea_words = set(idea.split())
+
+    best_recipe = recipes[0]
+    best_score = 0
+
+    for recipe in recipes:
+        recipe_text = f"{recipe.name} {recipe.description} {recipe.meal_type}".lower()
+        score = 0
+
+        for word in idea_words:
+            if word in recipe_text:
+                score += 1
+
+        if score > best_score:
+            best_score = score
+            best_recipe = recipe
+
+    if best_score > 0:
+        return best_recipe, "Selected using keyword matching from the recipe database."
+
+    return best_recipe, "No exact match found, so the system selected a default available recipe."
+
+
+@app.get("/")
+def home():
+    return FileResponse(BASE_DIR / "frontend" / "index.html")
+
+
+@app.get("/api/health")
+def health(db: Session = Depends(get_db)):
+    return {
+        "status": "healthy",
+        "service": "SmartBasket AI",
+        "workflow": [
+            "Supervisor",
+            "Meal Planner",
+            "Ingredient Parser",
+            "Basket Optimizer",
+            "Vendor Recommender",
+            "Response Composer",
+        ],
+        "vendors": db.query(Shop).count(),
+        "products": db.query(Product).count(),
+        "llm": {
+            "provider": "Google Gemini",
+            "configured": ai_is_configured(),
+            "conversation_model": fast_model(),
+            "planning_model": planning_model(),
+        },
+    }
+
+
+@app.get("/shops")
+def get_shops(db: Session = Depends(get_db)):
+    shops = db.query(Shop).all()
+
+    return [
+        {
+            "id": shop.id,
+            "name": shop.name,
+            "shop_type": shop.shop_type,
+            "city": shop.city,
+            "latitude": shop.latitude,
+            "longitude": shop.longitude
+        }
+        for shop in shops
+    ]
+
+
+@app.get("/products")
+def get_products(db: Session = Depends(get_db)):
+    products = db.query(Product).all()
+
+    return [
+        {
+            "id": product.id,
+            "name": product.name,
+            "category": product.category,
+            "unit": product.unit
+        }
+        for product in products
+    ]
+
+
+@app.get("/prices")
+def get_prices(
+    shop_id: Optional[int] = Query(None, description="Filter by shop ID"),
+    product_id: Optional[int] = Query(None, description="Filter by product ID"),
+    db: Session = Depends(get_db)
+):
+    query = db.query(Price)
+
+    if shop_id is not None:
+        query = query.filter(Price.shop_id == shop_id)
+
+    if product_id is not None:
+        query = query.filter(Price.product_id == product_id)
+
+    prices = query.all()
+
+    return [
+        {
+            "id": price.id,
+            "shop_id": price.shop_id,
+            "shop_name": price.shop.name,
+            "product_id": price.product_id,
+            "product_name": price.product.name,
+            "price_per_unit": price.price_per_unit,
+            "unit": price.product.unit,
+            "source": price.source,
+            "available": price.available,
+            "updated_at": price.updated_at
+        }
+        for price in prices
+    ]
+
+
+@app.get("/recipes")
+def get_recipes(db: Session = Depends(get_db)):
+    recipes = db.query(Recipe).all()
+
+    return [
+        {
+            "id": recipe.id,
+            "name": recipe.name,
+            "meal_type": recipe.meal_type,
+            "serving_count": recipe.serving_count,
+            "difficulty": recipe.difficulty,
+            "cooking_time_minutes": recipe.cooking_time_minutes,
+            "description": recipe.description
+        }
+        for recipe in recipes
+    ]
+
+
+@app.post("/shop-owner/update-price")
+def update_shop_owner_price(
+    request: PriceUpdateRequest,
+    db: Session = Depends(get_db)
+):
+    shop = db.query(Shop).filter(Shop.id == request.shop_id).first()
+
+    if not shop:
+        return {
+            "error": "Shop not found"
+        }
+
+    product = db.query(Product).filter(Product.id == request.product_id).first()
+
+    if not product:
+        return {
+            "error": "Product not found"
+        }
+
+    existing_price = db.query(Price).filter(
+        Price.shop_id == request.shop_id,
+        Price.product_id == request.product_id
+    ).first()
+
+    if existing_price:
+        old_price = existing_price.price_per_unit
+        existing_price.price_per_unit = request.price_per_unit
+        existing_price.available = request.available
+        existing_price.source = "shop_owner"
+        existing_price.updated_at = datetime.utcnow()
+
+        db.add(PriceHistory(
+            price_id=existing_price.id,
+            shop_id=shop.id,
+            product_id=product.id,
+            old_price=old_price,
+            new_price=request.price_per_unit,
+            source="shop_owner",
+        ))
+        db.commit()
+        db.refresh(existing_price)
+
+        return {
+            "message": "Price updated successfully",
+            "action": "updated_existing_price",
+            "shop": shop.name,
+            "product": product.name,
+            "new_price_per_unit": existing_price.price_per_unit,
+            "unit": product.unit,
+            "available": existing_price.available,
+            "source": existing_price.source,
+            "updated_at": existing_price.updated_at
+        }
+
+    new_price = Price(
+        shop_id=request.shop_id,
+        product_id=request.product_id,
+        price_per_unit=request.price_per_unit,
+        available=request.available,
+        source="shop_owner",
+        updated_at=datetime.utcnow()
+    )
+
+    db.add(new_price)
+    db.flush()
+    db.add(PriceHistory(
+        price_id=new_price.id,
+        shop_id=shop.id,
+        product_id=product.id,
+        old_price=None,
+        new_price=request.price_per_unit,
+        source="shop_owner",
+    ))
+    db.commit()
+    db.refresh(new_price)
+
+    return {
+        "message": "Price added successfully",
+        "action": "created_new_price",
+        "shop": shop.name,
+        "product": product.name,
+        "new_price_per_unit": new_price.price_per_unit,
+        "unit": product.unit,
+        "available": new_price.available,
+        "source": new_price.source,
+        "updated_at": new_price.updated_at
+    }
+
+
+@app.get("/dinner-plan")
+def get_dinner_plan_by_idea(
+    dinner_idea: str = Query("chicken dinner", description="User dinner idea"),
+    people_count: int = Query(4, description="Number of people"),
+    budget: float = Query(5000, description="User budget in LKR"),
+    mode: str = Query("balanced", description="cheapest / convenient / balanced"),
+    city: str = Query("Galle", description="User city"),
+    user_lat: Optional[float] = Query(None, description="User latitude"),
+    user_lng: Optional[float] = Query(None, description="User longitude"),
+    db: Session = Depends(get_db)
+):
+    selected_recipe, selection_reason = choose_recipe_by_dinner_idea(
+        db=db,
+        dinner_idea=dinner_idea
+    )
+
+    if not selected_recipe:
+        return {
+            "error": "No recipe found"
+        }
+
+    plan_data = create_grocery_plan(
+        db=db,
+        recipe_id=selected_recipe.id,
+        people_count=people_count,
+        budget=budget,
+        mode=mode,
+        city=city,
+        user_lat=user_lat,
+        user_lng=user_lng
+    )
+
+    if "error" in plan_data:
+        return plan_data
+
+    plan_data["dinner_idea"] = dinner_idea
+    plan_data["selected_recipe_id"] = selected_recipe.id
+    plan_data["recipe_selection_reason"] = selection_reason
+
+    return plan_data
+
+
+@app.get("/ai-dinner-plan")
+def get_ai_dinner_plan_by_idea(
+    dinner_idea: str = Query("chicken dinner", description="User dinner idea"),
+    people_count: int = Query(4, description="Number of people"),
+    budget: float = Query(5000, description="User budget in LKR"),
+    mode: str = Query("balanced", description="cheapest / convenient / balanced"),
+    city: str = Query("Galle", description="User city"),
+    user_lat: Optional[float] = Query(None, description="User latitude"),
+    user_lng: Optional[float] = Query(None, description="User longitude"),
+    db: Session = Depends(get_db)
+):
+    selected_recipe, selection_reason = choose_recipe_by_dinner_idea(
+        db=db,
+        dinner_idea=dinner_idea
+    )
+
+    if not selected_recipe:
+        return {
+            "error": "No recipe found"
+        }
+
+    plan_data = create_grocery_plan(
+        db=db,
+        recipe_id=selected_recipe.id,
+        people_count=people_count,
+        budget=budget,
+        mode=mode,
+        city=city,
+        user_lat=user_lat,
+        user_lng=user_lng
+    )
+
+    if "error" in plan_data:
+        return plan_data
+
+    plan_data["dinner_idea"] = dinner_idea
+    plan_data["selected_recipe_id"] = selected_recipe.id
+    plan_data["recipe_selection_reason"] = selection_reason
+
+    ai_report = generate_ai_report(plan_data)
+
+    return {
+        "message": "AI dinner plan generated successfully",
+        "plan_data": plan_data,
+        "ai_report": ai_report
+    }
+
+
+@app.get("/plan")
+def get_grocery_plan(
+    recipe_id: int = Query(1, description="Recipe ID from /recipes"),
+    people_count: int = Query(4, description="Number of people"),
+    budget: float = Query(5000, description="User budget in LKR"),
+    mode: str = Query("balanced", description="cheapest / convenient / balanced"),
+    city: str = Query("Galle", description="User city"),
+    user_lat: Optional[float] = Query(None, description="User latitude"),
+    user_lng: Optional[float] = Query(None, description="User longitude"),
+    db: Session = Depends(get_db)
+):
+    result = create_grocery_plan(
+        db=db,
+        recipe_id=recipe_id,
+        people_count=people_count,
+        budget=budget,
+        mode=mode,
+        city=city,
+        user_lat=user_lat,
+        user_lng=user_lng
+    )
+
+    return result
+
+
+@app.get("/ai-plan")
+def get_ai_grocery_report(
+    recipe_id: int = Query(1, description="Recipe ID from /recipes"),
+    people_count: int = Query(4, description="Number of people"),
+    budget: float = Query(5000, description="User budget in LKR"),
+    mode: str = Query("balanced", description="cheapest / convenient / balanced"),
+    city: str = Query("Galle", description="User city"),
+    user_lat: Optional[float] = Query(None, description="User latitude"),
+    user_lng: Optional[float] = Query(None, description="User longitude"),
+    db: Session = Depends(get_db)
+):
+    plan_data = create_grocery_plan(
+        db=db,
+        recipe_id=recipe_id,
+        people_count=people_count,
+        budget=budget,
+        mode=mode,
+        city=city,
+        user_lat=user_lat,
+        user_lng=user_lng
+    )
+
+    if "error" in plan_data:
+        return plan_data
+
+    ai_report = generate_ai_report(plan_data)
+
+    return {
+        "message": "AI grocery report generated successfully",
+        "plan_data": plan_data,
+        "ai_report": ai_report
+    }
+
+
+class ChatRequest(BaseModel):
+    message: str
+    session_id: Optional[str] = None
+    budget: Optional[float] = None
+    family_size: Optional[int] = None
+    days: Optional[int] = None
+    mode: Optional[str] = None
+    city: str = "Galle"
+    user_lat: Optional[float] = None
+    user_lng: Optional[float] = None
+
+
+class VendorCreateRequest(BaseModel):
+    name: str
+    shop_type: Literal["local_shop", "pola", "supermarket"] = "local_shop"
+    city: str = "Galle"
+    latitude: Optional[float] = Field(default=None, ge=-90, le=90)
+    longitude: Optional[float] = Field(default=None, ge=-180, le=180)
+
+
+class ScraperRunRequest(BaseModel):
+    filename: str
+
+
+def _message_payload(message):
+    if not message.payload_json:
+        return None
+    try:
+        return json.loads(message.payload_json)
+    except json.JSONDecodeError:
+        return None
+
+
+@app.post("/api/chat")
+def chat(request: ChatRequest, db: Session = Depends(get_db)):
+    prompt = request.message.strip()
+    if not prompt:
+        raise HTTPException(status_code=422, detail="Message cannot be empty")
+
+    session = None
+    if request.session_id:
+        session = db.query(ChatSession).filter(ChatSession.id == request.session_id).first()
+    if not session:
+        session = ChatSession(
+            id=str(uuid4()),
+            title=prompt[:58] + ("..." if len(prompt) > 58 else ""),
+            city=request.city,
+        )
+        db.add(session)
+        db.flush()
+
+    conversation_history = [
+        {"role": message.role, "content": message.content}
+        for message in session.messages[-8:]
+    ]
+    memory_row = db.query(ConversationMemory).filter(ConversationMemory.session_id == session.id).first()
+    try:
+        conversation_memory = json.loads(memory_row.facts_json) if memory_row else {}
+    except json.JSONDecodeError:
+        conversation_memory = {}
+    db.add(ChatMessage(session_id=session.id, role="user", content=prompt))
+    state = {
+        "user_request": prompt,
+        "city": request.city,
+        "user_lat": request.user_lat,
+        "user_lng": request.user_lng,
+        "db": db,
+        "trace": [],
+        "conversation_history": conversation_history,
+        "memory": conversation_memory,
+    }
+    if request.budget is not None:
+        state["budget"] = request.budget
+    if request.family_size is not None:
+        state["family_size"] = request.family_size
+    if request.days is not None:
+        state["days"] = request.days
+    if request.mode:
+        state["shopping_mode"] = request.mode
+
+    try:
+        result = grocery_workflow.invoke(state)
+    except Exception as error:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Agent workflow failed: {error}") from error
+
+    payload = {
+        "plan": result.get("shopping_result"),
+        "trace": result.get("trace", []),
+        "retrieved_recipes": result.get("retrieved_recipes", []),
+        "intent": result.get("intent"),
+        "ai_used": result.get("ai_used", False),
+        "ai_model": result.get("ai_model"),
+        "planner_ai_used": result.get("planner_ai_used", False),
+        "planner_model": result.get("planner_model"),
+    }
+    assistant_text = result.get("assistant_response", "The workflow finished without a response.")
+    db.add(ChatMessage(
+        session_id=session.id,
+        role="assistant",
+        content=assistant_text,
+        payload_json=json.dumps(payload, default=str),
+    ))
+    session.city = request.city
+    session.updated_at = datetime.utcnow()
+
+    memory_updates = result.get("memory_updates", {})
+    if memory_updates:
+        conversation_memory.update(memory_updates)
+        if memory_row:
+            memory_row.facts_json = json.dumps(conversation_memory)
+            memory_row.updated_at = datetime.utcnow()
+        else:
+            db.add(ConversationMemory(
+                session_id=session.id,
+                facts_json=json.dumps(conversation_memory),
+            ))
+
+    for event in result.get("trace", []):
+        db.add(AgentRun(
+            session_id=session.id,
+            agent_name=event.get("agent", "Unknown Agent"),
+            status=event.get("status", "completed"),
+            summary=event.get("summary", "Completed"),
+            duration_ms=event.get("duration_ms", 0),
+        ))
+    db.commit()
+
+    return {
+        "session_id": session.id,
+        "message": assistant_text,
+        **payload,
+    }
+
+
+@app.get("/api/chats")
+def list_chats(db: Session = Depends(get_db)):
+    sessions = db.query(ChatSession).order_by(ChatSession.updated_at.desc()).limit(30).all()
+    return [
+        {
+            "id": session.id,
+            "title": session.title,
+            "city": session.city,
+            "created_at": session.created_at,
+            "updated_at": session.updated_at,
+            "message_count": len(session.messages),
+        }
+        for session in sessions
+    ]
+
+
+@app.get("/api/chats/{session_id}")
+def get_chat(session_id: str, db: Session = Depends(get_db)):
+    session = db.query(ChatSession).filter(ChatSession.id == session_id).first()
+    if not session:
+        raise HTTPException(status_code=404, detail="Chat not found")
+    return {
+        "id": session.id,
+        "title": session.title,
+        "messages": [
+            {
+                "id": message.id,
+                "role": message.role,
+                "content": message.content,
+                "payload": _message_payload(message),
+                "created_at": message.created_at,
+            }
+            for message in session.messages
+        ],
+    }
+
+
+@app.delete("/api/chats/{session_id}")
+def delete_chat(session_id: str, db: Session = Depends(get_db)):
+    session = db.query(ChatSession).filter(ChatSession.id == session_id).first()
+    if not session:
+        raise HTTPException(status_code=404, detail="Chat not found")
+    db.delete(session)
+    db.commit()
+    return {"message": "Chat deleted"}
+
+
+@app.post("/api/vendors", status_code=201)
+def create_vendor(request: VendorCreateRequest, db: Session = Depends(get_db)):
+    name = request.name.strip()
+    city = request.city.strip()
+    if not name:
+        raise HTTPException(status_code=422, detail="Vendor name is required")
+    existing = db.query(Shop).filter(Shop.name.ilike(name), Shop.city.ilike(city)).first()
+    if existing:
+        raise HTTPException(status_code=409, detail="This vendor already exists in the city")
+    vendor = Shop(
+        name=name,
+        shop_type=request.shop_type,
+        city=city,
+        latitude=request.latitude,
+        longitude=request.longitude,
+    )
+    db.add(vendor)
+    db.commit()
+    db.refresh(vendor)
+    return {
+        "id": vendor.id,
+        "name": vendor.name,
+        "shop_type": vendor.shop_type,
+        "city": vendor.city,
+        "latitude": vendor.latitude,
+        "longitude": vendor.longitude,
+        "message": "Vendor registered successfully",
+    }
+
+
+@app.get("/api/vendors/{vendor_id}/prices")
+def get_vendor_prices(vendor_id: int, db: Session = Depends(get_db)):
+    vendor = db.query(Shop).filter(Shop.id == vendor_id).first()
+    if not vendor:
+        raise HTTPException(status_code=404, detail="Vendor not found")
+    prices = db.query(Price).filter(Price.shop_id == vendor_id).order_by(Price.updated_at.desc()).all()
+    return {
+        "vendor": {
+            "id": vendor.id,
+            "name": vendor.name,
+            "shop_type": vendor.shop_type,
+            "city": vendor.city,
+        },
+        "prices": [
+            {
+                "id": price.id,
+                "product_id": price.product_id,
+                "product_name": price.product.name,
+                "unit": price.product.unit,
+                "price_per_unit": price.price_per_unit,
+                "available": price.available,
+                "source": price.source,
+                "updated_at": price.updated_at,
+            }
+            for price in prices
+        ],
+    }
+
+
+@app.post("/api/prices")
+def create_or_update_price(request: PriceUpdateRequest, db: Session = Depends(get_db)):
+    result = update_shop_owner_price(request, db)
+    if result.get("error"):
+        raise HTTPException(status_code=404, detail=result["error"])
+    return result
+
+
+@app.get("/api/price-history")
+def price_history(limit: int = Query(20, ge=1, le=100), db: Session = Depends(get_db)):
+    changes = db.query(PriceHistory).order_by(PriceHistory.changed_at.desc()).limit(limit).all()
+    return [
+        {
+            "id": change.id,
+            "shop_name": change.shop.name,
+            "product_name": change.product.name,
+            "old_price": change.old_price,
+            "new_price": change.new_price,
+            "source": change.source,
+            "changed_at": change.changed_at,
+        }
+        for change in changes
+    ]
+
+
+@app.get("/api/scraper/feeds")
+def list_demo_feeds():
+    DEMO_FEED_DIR.mkdir(parents=True, exist_ok=True)
+    return [
+        {"filename": path.name, "size_bytes": path.stat().st_size}
+        for path in sorted(DEMO_FEED_DIR.glob("*.csv"))
+    ]
+
+
+@app.post("/api/scraper/run")
+def run_scraper(request: ScraperRunRequest, db: Session = Depends(get_db)):
+    allowed_files = {path.name: path for path in DEMO_FEED_DIR.glob("*.csv")}
+    path = allowed_files.get(Path(request.filename).name)
+    if not path or request.filename != Path(request.filename).name:
+        raise HTTPException(status_code=404, detail="Demo feed not found")
+    try:
+        return import_price_csv(path, source="scraper_agent", db=db)
+    except Exception as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@app.get("/api/import-runs")
+def list_import_runs(db: Session = Depends(get_db)):
+    runs = db.query(ImportRun).order_by(ImportRun.created_at.desc()).limit(20).all()
+    return [
+        {
+            "id": run.id,
+            "filename": run.filename,
+            "source_name": run.source_name,
+            "status": run.status,
+            "rows_seen": run.rows_seen,
+            "prices_created": run.prices_created,
+            "prices_updated": run.prices_updated,
+            "errors": run.errors,
+            "created_at": run.created_at,
+        }
+        for run in runs
+    ]
+
+
+@app.get("/api/agent-runs")
+def list_agent_runs(limit: int = Query(30, ge=1, le=100), db: Session = Depends(get_db)):
+    runs = db.query(AgentRun).order_by(AgentRun.created_at.desc()).limit(limit).all()
+    return [
+        {
+            "id": run.id,
+            "session_id": run.session_id,
+            "agent_name": run.agent_name,
+            "status": run.status,
+            "summary": run.summary,
+            "duration_ms": run.duration_ms,
+            "created_at": run.created_at,
+        }
+        for run in runs
+    ]
+
+
+@app.get("/api/dashboard")
+def dashboard(db: Session = Depends(get_db)):
+    recent_prices = db.query(Price).order_by(Price.updated_at.desc()).limit(6).all()
+    return {
+        "stats": {
+            "vendors": db.query(Shop).count(),
+            "local_vendors": db.query(Shop).filter(Shop.shop_type == "local_shop").count(),
+            "products": db.query(Product).count(),
+            "active_prices": db.query(Price).filter(Price.available == True).count(),
+            "plans_created": db.query(ChatSession).count(),
+            "scraper_runs": db.query(ImportRun).count(),
+        },
+        "recent_prices": [
+            {
+                "shop_name": price.shop.name,
+                "product_name": price.product.name,
+                "price": price.price_per_unit,
+                "unit": price.product.unit,
+                "source": price.source,
+                "updated_at": price.updated_at,
+            }
+            for price in recent_prices
+        ],
+    }
