@@ -14,6 +14,9 @@ class AgentState(TypedDict, total=False):
     # The original request or query from the user describing their goals/preferences
     user_request: str
     
+    # The classified intent of the user request
+    intent: str
+    
     # Maximum budget constraint in local currency (LKR)
     budget: float
     
