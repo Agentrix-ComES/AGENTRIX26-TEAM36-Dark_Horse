@@ -175,9 +175,9 @@ def plan_meals(state: Dict[str, Any]) -> Dict[str, Any]:
             }
             
         except Exception as e:
+            print(f"Gemini Meal Planner failed: {e}. Falling back to heuristics.")
             # Fall back to heuristic planner if LLM call fails
             fallback_res = heuristic_meal_plan(state)
-            fallback_res["reasoning"] = f"[LLM Failed - {str(e)}] {fallback_res['reasoning']}"
             return fallback_res
     else:
         # Fall back to heuristic planner if no API key

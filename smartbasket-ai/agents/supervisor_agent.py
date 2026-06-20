@@ -348,8 +348,8 @@ def run_supervisor(state: Dict[str, Any]) -> Dict[str, Any]:
                 "reasoning": result.reasoning
             }
         except Exception as e:
+            print(f"Gemini Classifier Failed: {e}. Falling back to heuristics.")
             fallback = heuristic_intent_and_extraction(user_request)
-            fallback["reasoning"] = f"[Gemini Classifier Failed: {e}] {fallback['reasoning']}"
             return fallback
     else:
         return heuristic_intent_and_extraction(user_request)
