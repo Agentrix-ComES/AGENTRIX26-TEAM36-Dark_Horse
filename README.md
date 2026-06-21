@@ -21,7 +21,7 @@ The workflow supports Budget, Balanced, and Convenience modes, and understands r
 ## Run locally
 
 ```powershell
-.\.venv\Scripts\pip.exe install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m uvicorn main:app --reload
 ```
 
