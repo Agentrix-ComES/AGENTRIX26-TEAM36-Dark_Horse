@@ -26,6 +26,13 @@ class ConversationLogicTests(unittest.TestCase):
         self.assertEqual(result.intent, "planning")
         self.assertEqual(result.days, 21)
 
+    def test_five_dinners_becomes_five_days(self):
+        result = _heuristic_understanding({
+            "user_request": "Plan 5 cheap dinners for 4 under LKR 5,000",
+        })
+        self.assertEqual(result.intent, "planning")
+        self.assertEqual(result.days, 5)
+
     def test_recipe_question_is_conversation_not_basket_planning(self):
         result = _heuristic_understanding({
             "user_request": "recipe for beef welington",

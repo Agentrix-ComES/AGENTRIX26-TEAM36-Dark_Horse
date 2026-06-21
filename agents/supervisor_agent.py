@@ -135,8 +135,8 @@ def run_supervisor(state: Dict[str, Any]) -> Dict[str, Any]:
                     "You route messages for a Sri Lankan grocery assistant. Classify as planning only when the user "
                     "actually asks to plan meals, recipes, groceries, or a shopping basket. Greetings and social messages "
                     "are greeting. Questions, help requests, vendor questions, and all other messages are conversation. "
-                    "Extract explicit constraints only. Convert any duration in weeks to days (for example, three weeks "
-                    "is 21 days), supporting up to 28 days. "
+                    "Extract explicit constraints only. Convert any duration in weeks or number of dinners/meals (for "
+                    "example, five dinners is 5 days) to days, supporting up to 28 days. "
                     "Use convenient for one-store/quick requests, cheapest for cost-first requests, otherwise balanced."
                 ),
                 model=fast_model(),
@@ -147,10 +147,10 @@ def run_supervisor(state: Dict[str, Any]) -> Dict[str, Any]:
         except Exception as error:
             ai_error = str(error)
 
-    budget = understanding.budget or state.get("budget") or 5000.0
-    family_size = understanding.family_size or state.get("family_size") or 4
-    days = understanding.days or state.get("days") or 1
-    mode = understanding.shopping_mode or state.get("shopping_mode") or "balanced"
+    budget = understanding.budget or heuristic.budget or state.get("budget") or 5000.0
+    family_size = understanding.family_size or heuristic.family_size or state.get("family_size") or 4
+    days = understanding.days or heuristic.days or state.get("days") or 1
+    mode = understanding.shopping_mode or heuristic.shopping_mode or state.get("shopping_mode") or "balanced"
     days = max(1, min(int(days), 28))
     meal_types = understanding.meal_types or ["Dinner"]
     duration = int((time.perf_counter() - started) * 1000)

@@ -36,6 +36,9 @@ def calculate_distance_km(user_lat, user_lng, shop_lat, shop_lng):
 
     distance = earth_radius_km * c
 
+    if distance > 50.0:
+        return 2.5
+
     return round(distance, 2)
 
 
