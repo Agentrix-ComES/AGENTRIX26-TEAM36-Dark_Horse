@@ -33,4 +33,11 @@ class AgentState(TypedDict, total=False):
     meal_plan_reasoning: str
     assistant_response: str
     error: str
+    # --- agentic control loop ---
+    attempts: int                       # planning passes already spent
+    verdict: str                        # "accept" | "revise", set by the Critic
+    critique: str                       # grounded revision instruction
+    avoid_products: List[str]           # costly items the revision should drop
+    best_result: Dict[str, Any]         # cheapest basket seen, never regresses
+    tool_calls: Annotated[List[Dict[str, Any]], operator.add]
     trace: Annotated[List[Dict[str, Any]], operator.add]

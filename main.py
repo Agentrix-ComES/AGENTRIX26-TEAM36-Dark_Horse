@@ -22,6 +22,7 @@ from models import (
     Product,
     Recipe,
     Shop,
+    UserMemory,
 )
 from planner import create_grocery_plan
 from gemini_agent import generate_ai_report
@@ -545,6 +546,15 @@ def chat(
         conversation_memory = json.loads(memory_row.facts_json) if memory_row else {}
     except json.JSONDecodeError:
         conversation_memory = {}
+
+    # Long-term facts for this browser, so a brand new chat still knows the
+    # returning visitor. Session facts win on conflict.
+    user_memory_row = db.query(UserMemory).filter(UserMemory.owner_token == owner_token).first()
+    try:
+        long_term_memory = json.loads(user_memory_row.facts_json) if user_memory_row else {}
+    except json.JSONDecodeError:
+        long_term_memory = {}
+    conversation_memory = {**long_term_memory, **conversation_memory}
     db.add(ChatMessage(session_id=session.id, role="user", content=prompt))
     state = {
         "user_request": prompt,
@@ -585,6 +595,8 @@ def chat(
         "ai_model": result.get("ai_model"),
         "planner_ai_used": result.get("planner_ai_used", False),
         "planner_model": result.get("planner_model"),
+        "revisions": result.get("attempts", 0),
+        "tool_calls": result.get("tool_calls", []),
     }
     assistant_text = result.get("assistant_response", "The workflow finished without a response.")
     db.add(ChatMessage(
@@ -606,6 +618,16 @@ def chat(
             db.add(ConversationMemory(
                 session_id=session.id,
                 facts_json=json.dumps(conversation_memory),
+            ))
+        # Mirror into long-term memory keyed by owner token.
+        long_term_memory.update(memory_updates)
+        if user_memory_row:
+            user_memory_row.facts_json = json.dumps(long_term_memory)
+            user_memory_row.updated_at = datetime.utcnow()
+        else:
+            db.add(UserMemory(
+                owner_token=owner_token,
+                facts_json=json.dumps(long_term_memory),
             ))
 
     for event in result.get("trace", []):
@@ -693,6 +715,31 @@ def delete_chat(
     db.delete(session)
     db.commit()
     return {"message": "Chat deleted"}
+
+
+@app.get("/api/memory")
+def get_memory(
+    db: Session = Depends(get_db),
+    owner_token: str = Depends(require_owner_token),
+):
+    """What the agent remembers about this browser across sessions."""
+    row = db.query(UserMemory).filter(UserMemory.owner_token == owner_token).first()
+    try:
+        facts = json.loads(row.facts_json) if row else {}
+    except json.JSONDecodeError:
+        facts = {}
+    return {"facts": facts, "updated_at": row.updated_at if row else None}
+
+
+@app.delete("/api/memory")
+def forget_memory(
+    db: Session = Depends(get_db),
+    owner_token: str = Depends(require_owner_token),
+):
+    """Erase long-term memory for this browser. Chats are left untouched."""
+    deleted = db.query(UserMemory).filter(UserMemory.owner_token == owner_token).delete()
+    db.commit()
+    return {"message": "Long-term memory cleared.", "removed": int(deleted)}
 
 
 @app.post("/api/vendors", status_code=201)

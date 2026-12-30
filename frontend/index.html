@@ -1824,6 +1824,7 @@
       ["Meal Planner", "Retrieves ranked recipes from the SQL knowledge base."],
       ["Ingredient Parser", "Scales and aggregates standardized quantities."],
       ["Basket Optimizer", "Solves price plus round-trip travel cost."],
+      ["Critic", "Checks the basket against budget; calls catalog tools and sends it back to replan when it misses."],
       ["Vendor Recommender", "Ranks the optimal supermarket and local-shop split."],
       ["Response Composer", "Returns one clear conversational plan."]
     ];
@@ -1920,7 +1921,17 @@
       const ingredients = (plan.ingredients || []).map(item => `<span class="ingredient">${esc(item.name)} · ${item.quantity} ${esc(item.unit)}</span>`).join("");
       const events = trace.map(event => `<div class="trace-item"><i></i><strong>${esc(event.agent)}</strong><span>${esc(event.summary)} · ${event.duration_ms}ms</span></div>`).join("");
       const engine = metadata.planner_ai_used ? `Gemini · ${esc(metadata.planner_model || "AI")}` : "Grounded fallback";
-      return `<article class="plan-card"><div class="plan-head"><div><span class="eyebrow">${esc(plan.mode)} plan · ${plan.within_budget ? "within budget" : "over budget"}</span><h3>Your optimized split basket</h3><p>${esc(plan.mode_explanation)}</p><span class="tag" style="display:inline-block;margin-top:9px">${engine}</span></div><div class="budget-ring" style="--pct:${used}%" data-label="${used}%\nused"></div></div><div class="metric-grid"><div class="metric"><span>Products</span><strong>${money(plan.product_cost)}</strong></div><div class="metric"><span>Travel</span><strong>${money(plan.travel_cost)}</strong></div><div class="metric"><span>Total</span><strong>${money(plan.total_estimated_cost)}</strong></div><div class="metric"><span>Balance</span><strong style="color:${plan.within_budget ? "var(--forest-2)" : "var(--danger)"}">${money(plan.remaining_budget)}</strong></div></div><div class="plan-body"><div class="section-title"><h4>Meal plan</h4><span class="tag">${plan.meal_plan.length} meal(s)</span></div><div class="meal-grid">${meals}</div><div class="section-title"><h4>Split shopping route</h4><span class="tag">${plan.shop_count} vendor(s)</span></div><div class="shop-list">${shops}</div><div class="section-title" style="margin-top:19px"><h4>Aggregated ingredients</h4><span class="tag">${plan.ingredients.length} items</span></div><div class="ingredient-cloud">${ingredients}</div><div class="trace">${events}</div></div></article>`;
+      const revisions = Number(metadata.revisions || 0);
+      const toolCalls = Array.isArray(metadata.tool_calls) ? metadata.tool_calls : [];
+      const agenticTags = [
+        revisions
+          ? `<span class="tag" style="display:inline-block;margin-top:9px">Self-revised ${revisions}x to fit budget</span>`
+          : "",
+        toolCalls.length
+          ? `<span class="tag" style="display:inline-block;margin-top:9px">${toolCalls.length} catalog tool call(s)</span>`
+          : "",
+      ].join(" ");
+      return `<article class="plan-card"><div class="plan-head"><div><span class="eyebrow">${esc(plan.mode)} plan · ${plan.within_budget ? "within budget" : "over budget"}</span><h3>Your optimized split basket</h3><p>${esc(plan.mode_explanation)}</p><span class="tag" style="display:inline-block;margin-top:9px">${engine}</span> ${agenticTags}</div><div class="budget-ring" style="--pct:${used}%" data-label="${used}%\nused"></div></div><div class="metric-grid"><div class="metric"><span>Products</span><strong>${money(plan.product_cost)}</strong></div><div class="metric"><span>Travel</span><strong>${money(plan.travel_cost)}</strong></div><div class="metric"><span>Total</span><strong>${money(plan.total_estimated_cost)}</strong></div><div class="metric"><span>Balance</span><strong style="color:${plan.within_budget ? "var(--forest-2)" : "var(--danger)"}">${money(plan.remaining_budget)}</strong></div></div><div class="plan-body"><div class="section-title"><h4>Meal plan</h4><span class="tag">${plan.meal_plan.length} meal(s)</span></div><div class="meal-grid">${meals}</div><div class="section-title"><h4>Split shopping route</h4><span class="tag">${plan.shop_count} vendor(s)</span></div><div class="shop-list">${shops}</div><div class="section-title" style="margin-top:19px"><h4>Aggregated ingredients</h4><span class="tag">${plan.ingredients.length} items</span></div><div class="ingredient-cloud">${ingredients}</div><div class="trace">${events}</div></div></article>`;
     }
 
     async function sendMessage(text = null) {

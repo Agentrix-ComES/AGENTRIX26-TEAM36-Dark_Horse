@@ -158,6 +158,20 @@ class ConversationMemory(Base):
     session = relationship("ChatSession", back_populates="memory")
 
 
+class UserMemory(Base):
+    """Facts remembered across sessions for one browser/owner token.
+
+    ConversationMemory is scoped to a single chat. This table lets the agent
+    recall a returning visitor's name and preferences on a brand new chat.
+    """
+
+    __tablename__ = "user_memory"
+
+    owner_token = Column(String, primary_key=True)
+    facts_json = Column(Text, nullable=False, default="{}")
+    updated_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+
 class AgentRun(Base):
     __tablename__ = "agent_runs"
 
