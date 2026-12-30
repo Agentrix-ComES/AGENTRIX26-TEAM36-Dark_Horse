@@ -66,6 +66,22 @@ def _fallback_plan(state: Dict[str, Any], recipes: list[Recipe]) -> list[dict[st
         templates.sort(key=lambda template: not any(name == "Chicken" for name, _ in template[3]))
     elif "egg" in request:
         templates.sort(key=lambda template: not any(name == "Egg" for name, _ in template[3]))
+
+    # On a Critic-driven revision, drop the templates that use the products
+    # which blew the budget, so the offline path also produces a cheaper plan
+    # instead of repeating the rejected one.
+    avoid = set(state.get("avoid_products", []))
+    if avoid:
+        cheaper = [
+            template for template in templates
+            if not any(name in avoid for name, _ in template[3])
+        ]
+        if cheaper:
+            templates = cheaper
+        # Shift the starting slot so a repeat pass cannot return the same order.
+        attempt = state.get("attempts", 0)
+        templates = templates[attempt % len(templates):] + templates[:attempt % len(templates)]
+
     plan = []
     slot = 0
     for day in range(1, state.get("days", 1) + 1):
@@ -115,7 +131,14 @@ def plan_meals(state: Dict[str, Any]) -> Dict[str, Any]:
     used_model = None
     reasoning = ""
 
-    request_payload = json.dumps({
+    # On a revision pass the Critic supplies a grounded instruction and the
+    # products that blew the budget. Both go into the prompt so the planner
+    # changes its answer instead of repeating it.
+    critique = state.get("critique")
+    avoid_products = state.get("avoid_products", [])
+    attempt_number = state.get("attempts", 0) + 1
+
+    payload: dict[str, Any] = {
         "user_request": state.get("user_request"),
         "family_size": state.get("family_size"),
         "days": state.get("days"),
@@ -125,7 +148,13 @@ def plan_meals(state: Dict[str, Any]) -> Dict[str, Any]:
         "dietary_preferences": state.get("dietary_preferences", []),
         "available_products": product_catalog,
         "sql_recipe_inspiration": recipe_context,
-    }, indent=2)
+    }
+    if critique:
+        payload["revision_attempt"] = attempt_number
+        payload["critic_instruction"] = critique
+        payload["avoid_or_reduce_products"] = avoid_products
+        payload["previous_total_lkr"] = (state.get("shopping_result") or {}).get("total_estimated_cost")
+    request_payload = json.dumps(payload, indent=2)
     system_instruction = (
         "You are the Meal Planner Agent for a Sri Lankan household. Create exactly the requested number of "
         "meal slots, one for every requested meal type on every day. Generate varied, realistic meals rather "
@@ -134,6 +163,12 @@ def plan_meals(state: Dict[str, Any]) -> Dict[str, Any]:
         "whole family for that meal and must use the product's catalog unit implicitly. Keep recipes affordable, "
         "respect dietary preferences, and never invent prices or vendors. Honor the full requested duration."
     )
+    if critique:
+        system_instruction += (
+            " This is a REVISION. The previous plan was over budget. You MUST follow critic_instruction "
+            "and materially reduce cost: avoid or cut back the products listed in avoid_or_reduce_products "
+            "and choose cheaper catalog alternatives. Keep the same number of meal slots."
+        )
     candidate_models = list(dict.fromkeys([planning_model(), fast_model()]))
     for candidate_model in candidate_models:
         try:

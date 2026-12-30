@@ -6,11 +6,11 @@ from fastapi.responses import FileResponse
 from datetime import datetime
 from typing import Literal, Optional
 
-from fastapi import FastAPI, Depends, HTTPException, Query
+from fastapi import FastAPI, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from database import Base, engine, get_db
+from database import Base, engine, ensure_schema, get_db
 from models import (
     AgentRun,
     ChatMessage,
@@ -22,18 +22,29 @@ from models import (
     Product,
     Recipe,
     Shop,
+    UserMemory,
 )
 from planner import create_grocery_plan
 from gemini_agent import generate_ai_report
 from ai_service import ai_is_configured, fast_model, planning_model
 from graph.workflow import grocery_workflow
 from morning_price_bot import import_price_csv
+from security import (
+    CHAT_RATE_LIMIT,
+    MAX_MESSAGE_CHARS,
+    WRITE_RATE_LIMIT,
+    enforce_rate_limit,
+    new_owner_token,
+    require_admin,
+    require_owner_token,
+)
 
 
 BASE_DIR = Path(__file__).resolve().parent
 DEMO_FEED_DIR = BASE_DIR / "data" / "demo_feeds"
 
 Base.metadata.create_all(bind=engine)
+ensure_schema()
 
 app = FastAPI(
     title="SmartBasket AI",
@@ -218,8 +229,11 @@ def get_recipes(db: Session = Depends(get_db)):
 @app.post("/shop-owner/update-price")
 def update_shop_owner_price(
     request: PriceUpdateRequest,
-    db: Session = Depends(get_db)
+    http_request: Request,
+    db: Session = Depends(get_db),
+    _admin: str = Depends(require_admin),
 ):
+    enforce_rate_limit(http_request, None, WRITE_RATE_LIMIT)
     shop = db.query(Shop).filter(Shop.id == request.shop_id).first()
 
     if not shop:
@@ -460,13 +474,13 @@ class ChatRequest(BaseModel):
     family_size: Optional[int] = None
     days: Optional[int] = None
     mode: Optional[str] = None
-    city: str = "Galle"
+    city: str = Field(default="Galle", max_length=80)
     user_lat: Optional[float] = None
     user_lng: Optional[float] = None
 
 
 class VendorCreateRequest(BaseModel):
-    name: str
+    name: str = Field(min_length=1, max_length=120)
     shop_type: Literal["local_shop", "pola", "supermarket"] = "local_shop"
     city: str = "Galle"
     latitude: Optional[float] = Field(default=None, ge=-90, le=90)
@@ -487,17 +501,36 @@ def _message_payload(message):
 
 
 @app.post("/api/chat")
-def chat(request: ChatRequest, db: Session = Depends(get_db)):
+def chat(
+    request: ChatRequest,
+    http_request: Request,
+    db: Session = Depends(get_db),
+    owner_token: str = Depends(require_owner_token),
+):
+    enforce_rate_limit(http_request, owner_token, CHAT_RATE_LIMIT)
     prompt = request.message.strip()
     if not prompt:
         raise HTTPException(status_code=422, detail="Message cannot be empty")
+    if len(prompt) > MAX_MESSAGE_CHARS:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Message is too long (limit {MAX_MESSAGE_CHARS} characters).",
+        )
 
     session = None
     if request.session_id:
-        session = db.query(ChatSession).filter(ChatSession.id == request.session_id).first()
+        session = db.query(ChatSession).filter(
+            ChatSession.id == request.session_id,
+            ChatSession.owner_token == owner_token,
+        ).first()
+        if not session:
+            # Either the session does not exist or it belongs to someone else.
+            # Do not distinguish the two, and never silently write into it.
+            raise HTTPException(status_code=404, detail="Chat not found")
     if not session:
         session = ChatSession(
             id=str(uuid4()),
+            owner_token=owner_token,
             title=prompt[:58] + ("..." if len(prompt) > 58 else ""),
             city=request.city,
         )
@@ -513,6 +546,15 @@ def chat(request: ChatRequest, db: Session = Depends(get_db)):
         conversation_memory = json.loads(memory_row.facts_json) if memory_row else {}
     except json.JSONDecodeError:
         conversation_memory = {}
+
+    # Long-term facts for this browser, so a brand new chat still knows the
+    # returning visitor. Session facts win on conflict.
+    user_memory_row = db.query(UserMemory).filter(UserMemory.owner_token == owner_token).first()
+    try:
+        long_term_memory = json.loads(user_memory_row.facts_json) if user_memory_row else {}
+    except json.JSONDecodeError:
+        long_term_memory = {}
+    conversation_memory = {**long_term_memory, **conversation_memory}
     db.add(ChatMessage(session_id=session.id, role="user", content=prompt))
     state = {
         "user_request": prompt,
@@ -537,7 +579,12 @@ def chat(request: ChatRequest, db: Session = Depends(get_db)):
         result = grocery_workflow.invoke(state)
     except Exception as error:
         db.rollback()
-        raise HTTPException(status_code=500, detail=f"Agent workflow failed: {error}") from error
+        # Log server-side; never return internal exception text to the client.
+        print(f"[chat] workflow failed for session {session.id}: {error!r}")
+        raise HTTPException(
+            status_code=500,
+            detail="The agent workflow failed. Please try again.",
+        ) from error
 
     payload = {
         "plan": result.get("shopping_result"),
@@ -548,6 +595,8 @@ def chat(request: ChatRequest, db: Session = Depends(get_db)):
         "ai_model": result.get("ai_model"),
         "planner_ai_used": result.get("planner_ai_used", False),
         "planner_model": result.get("planner_model"),
+        "revisions": result.get("attempts", 0),
+        "tool_calls": result.get("tool_calls", []),
     }
     assistant_text = result.get("assistant_response", "The workflow finished without a response.")
     db.add(ChatMessage(
@@ -570,6 +619,16 @@ def chat(request: ChatRequest, db: Session = Depends(get_db)):
                 session_id=session.id,
                 facts_json=json.dumps(conversation_memory),
             ))
+        # Mirror into long-term memory keyed by owner token.
+        long_term_memory.update(memory_updates)
+        if user_memory_row:
+            user_memory_row.facts_json = json.dumps(long_term_memory)
+            user_memory_row.updated_at = datetime.utcnow()
+        else:
+            db.add(UserMemory(
+                owner_token=owner_token,
+                facts_json=json.dumps(long_term_memory),
+            ))
 
     for event in result.get("trace", []):
         db.add(AgentRun(
@@ -589,8 +648,17 @@ def chat(request: ChatRequest, db: Session = Depends(get_db)):
 
 
 @app.get("/api/chats")
-def list_chats(db: Session = Depends(get_db)):
-    sessions = db.query(ChatSession).order_by(ChatSession.updated_at.desc()).limit(30).all()
+def list_chats(
+    db: Session = Depends(get_db),
+    owner_token: str = Depends(require_owner_token),
+):
+    sessions = (
+        db.query(ChatSession)
+        .filter(ChatSession.owner_token == owner_token)
+        .order_by(ChatSession.updated_at.desc())
+        .limit(30)
+        .all()
+    )
     return [
         {
             "id": session.id,
@@ -605,8 +673,15 @@ def list_chats(db: Session = Depends(get_db)):
 
 
 @app.get("/api/chats/{session_id}")
-def get_chat(session_id: str, db: Session = Depends(get_db)):
-    session = db.query(ChatSession).filter(ChatSession.id == session_id).first()
+def get_chat(
+    session_id: str,
+    db: Session = Depends(get_db),
+    owner_token: str = Depends(require_owner_token),
+):
+    session = db.query(ChatSession).filter(
+        ChatSession.id == session_id,
+        ChatSession.owner_token == owner_token,
+    ).first()
     if not session:
         raise HTTPException(status_code=404, detail="Chat not found")
     return {
@@ -626,8 +701,15 @@ def get_chat(session_id: str, db: Session = Depends(get_db)):
 
 
 @app.delete("/api/chats/{session_id}")
-def delete_chat(session_id: str, db: Session = Depends(get_db)):
-    session = db.query(ChatSession).filter(ChatSession.id == session_id).first()
+def delete_chat(
+    session_id: str,
+    db: Session = Depends(get_db),
+    owner_token: str = Depends(require_owner_token),
+):
+    session = db.query(ChatSession).filter(
+        ChatSession.id == session_id,
+        ChatSession.owner_token == owner_token,
+    ).first()
     if not session:
         raise HTTPException(status_code=404, detail="Chat not found")
     db.delete(session)
@@ -635,8 +717,39 @@ def delete_chat(session_id: str, db: Session = Depends(get_db)):
     return {"message": "Chat deleted"}
 
 
+@app.get("/api/memory")
+def get_memory(
+    db: Session = Depends(get_db),
+    owner_token: str = Depends(require_owner_token),
+):
+    """What the agent remembers about this browser across sessions."""
+    row = db.query(UserMemory).filter(UserMemory.owner_token == owner_token).first()
+    try:
+        facts = json.loads(row.facts_json) if row else {}
+    except json.JSONDecodeError:
+        facts = {}
+    return {"facts": facts, "updated_at": row.updated_at if row else None}
+
+
+@app.delete("/api/memory")
+def forget_memory(
+    db: Session = Depends(get_db),
+    owner_token: str = Depends(require_owner_token),
+):
+    """Erase long-term memory for this browser. Chats are left untouched."""
+    deleted = db.query(UserMemory).filter(UserMemory.owner_token == owner_token).delete()
+    db.commit()
+    return {"message": "Long-term memory cleared.", "removed": int(deleted)}
+
+
 @app.post("/api/vendors", status_code=201)
-def create_vendor(request: VendorCreateRequest, db: Session = Depends(get_db)):
+def create_vendor(
+    request: VendorCreateRequest,
+    http_request: Request,
+    db: Session = Depends(get_db),
+    _admin: str = Depends(require_admin),
+):
+    enforce_rate_limit(http_request, None, WRITE_RATE_LIMIT)
     name = request.name.strip()
     city = request.city.strip()
     if not name:
@@ -695,8 +808,13 @@ def get_vendor_prices(vendor_id: int, db: Session = Depends(get_db)):
 
 
 @app.post("/api/prices")
-def create_or_update_price(request: PriceUpdateRequest, db: Session = Depends(get_db)):
-    result = update_shop_owner_price(request, db)
+def create_or_update_price(
+    request: PriceUpdateRequest,
+    http_request: Request,
+    db: Session = Depends(get_db),
+    _admin: str = Depends(require_admin),
+):
+    result = update_shop_owner_price(request, http_request, db, _admin)
     if result.get("error"):
         raise HTTPException(status_code=404, detail=result["error"])
     return result
@@ -729,7 +847,13 @@ def list_demo_feeds():
 
 
 @app.post("/api/scraper/run")
-def run_scraper(request: ScraperRunRequest, db: Session = Depends(get_db)):
+def run_scraper(
+    request: ScraperRunRequest,
+    http_request: Request,
+    db: Session = Depends(get_db),
+    _admin: str = Depends(require_admin),
+):
+    enforce_rate_limit(http_request, None, WRITE_RATE_LIMIT)
     allowed_files = {path.name: path for path in DEMO_FEED_DIR.glob("*.csv")}
     path = allowed_files.get(Path(request.filename).name)
     if not path or request.filename != Path(request.filename).name:

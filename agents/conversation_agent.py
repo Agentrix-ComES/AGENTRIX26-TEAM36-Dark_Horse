@@ -104,11 +104,11 @@ def respond_conversationally(state: Dict[str, Any]) -> Dict[str, Any]:
 
     if introduced_name:
         memory_updates["name"] = introduced_name
-        response = f"Nice to meet you, {introduced_name}! I'll remember your name in this chat. What would you like help with?"
+        response = f"Nice to meet you, {introduced_name}! I'll remember your name next time too. What would you like help with?"
     elif introduced_occupation:
         memory_updates["occupation"] = introduced_occupation
         prefix = remembered_name or "thanks for telling me"
-        response = f"Got it, {prefix} - you're an {introduced_occupation}. I'll remember that in this chat."
+        response = f"Got it, {prefix} - you're an {introduced_occupation}. I'll remember that for next time."
     elif re.search(r"\bwhat(?:'s|s| is) my name\b|\bwho am i\b|\bdo you (?:know|remember) my name\b", lowered):
         response = (
             f"Your name is {remembered_name}."
