@@ -1643,6 +1643,18 @@
           </div><button class="secondary" onclick="refreshVendorView()">Refresh data</button>
         </div>
         <div class="stat-grid" id="vendorStats"></div>
+        <div class="card" style="margin-bottom:14px">
+          <h3>Admin access</h3>
+          <p style="margin:6px 0 10px">Publishing vendors and prices requires the server's <code>ADMIN_API_KEY</code>.
+            It is stored only in this browser and sent as the <code>X-Admin-Key</code> header.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <input id="adminKeyInput" type="password" placeholder="Paste ADMIN_API_KEY" autocomplete="off"
+              style="flex:1;min-width:220px">
+            <button class="primary" type="button" id="saveAdminKeyBtn">Save key</button>
+            <button class="secondary" type="button" id="clearAdminKeyBtn">Clear</button>
+            <span id="adminKeyState" class="tag"></span>
+          </div>
+        </div>
         <div class="inline-status" id="vendorStatus"></div>
         <div class="content-grid">
           <div style="display:grid;gap:18px;align-content:start">
@@ -1821,8 +1833,35 @@
     const money = value => `Rs. ${Number(value || 0).toLocaleString("en-LK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     const when = value => value ? new Date(value).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "-";
 
+    // Opaque per-browser token that scopes chat sessions to this device.
+    // It is an ownership key, not a login: it stops cross-user chat reads.
+    function ownerToken() {
+      let token = localStorage.getItem("sb_owner_token");
+      if (!token) {
+        const bytes = new Uint8Array(24);
+        crypto.getRandomValues(bytes);
+        token = btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+        localStorage.setItem("sb_owner_token", token);
+      }
+      return token;
+    }
+
+    // Admin key for marketplace writes (vendors, prices, scraper).
+    // Held only in this browser; the server rejects writes without it.
+    function adminKey() { return localStorage.getItem("sb_admin_key") || ""; }
+    function setAdminKey(value) {
+      value ? localStorage.setItem("sb_admin_key", value.trim()) : localStorage.removeItem("sb_admin_key");
+    }
+    window.setAdminKey = setAdminKey;
+
     async function api(url, options = {}) {
-      const response = await fetch(url, { headers: { "Content-Type": "application/json", ...(options.headers || {}) }, ...options });
+      const headers = {
+        "Content-Type": "application/json",
+        "X-Owner-Token": ownerToken(),
+        ...(adminKey() ? { "X-Admin-Key": adminKey() } : {}),
+        ...(options.headers || {}),
+      };
+      const response = await fetch(url, { ...options, headers });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
         let msg = "Request failed";
@@ -1861,6 +1900,7 @@
     function renderAgentScaffolding() {
       $("#flowMini").innerHTML = agents.map((agent, i) => `<div class="flow-row"><span class="flow-num">0${i + 1}</span><div><strong>${agent[0]}</strong><small>${i === 0 ? "Awaits your request" : "Ready"}</small></div><span class="flow-dot"></span></div>`).join("");
       $("#pipeline").innerHTML = agents.map((agent, i) => `<div class="pipeline-node"><span class="node-no">NODE 0${i + 1}</span><strong>${agent[0]}</strong><p>${agent[1]}</p></div>`).join("");
+      renderAdminKeyState();
     }
 
     function appendUser(text) {
@@ -1925,6 +1965,7 @@
     }
 
     async function refreshVendorView() {
+      renderAdminKeyState();
       try {
         await loadCoreData(); const [data, prices] = await Promise.all([api("/api/dashboard"), api("/prices")]);
         const stats = [["All vendors", data.stats.vendors, "Marketplace nodes"], ["Local partners", data.stats.local_vendors, "Digitally visible"], ["Catalog products", data.stats.products, "Standardized SKUs"], ["Active prices", data.stats.active_prices, "Ready to compare"]];
@@ -1954,6 +1995,22 @@
     async function loadActivity() {
       try { const runs = await api("/api/agent-runs?limit=50"); $("#agentRows").innerHTML = runs.length ? runs.map(run => `<tr><td><strong>${esc(run.agent_name)}</strong></td><td><span class="vendor-type">${esc(run.status)}</span></td><td>${esc(run.summary)}</td><td>${run.duration_ms} ms</td><td>${when(run.created_at)}</td></tr>`).join("") : `<tr><td colspan="5" class="empty">Run a grocery plan to create an execution trace</td></tr>`; } catch (error) { showToast(error.message, true); }
     }
+
+    function renderAdminKeyState() {
+      const state = $("#adminKeyState");
+      const present = Boolean(adminKey());
+      state.textContent = present ? "Key saved" : "No key - writes disabled";
+      state.style.color = present ? "var(--forest-2)" : "var(--danger)";
+    }
+    $("#saveAdminKeyBtn").onclick = () => {
+      const input = $("#adminKeyInput");
+      if (!input.value.trim()) return showToast("Enter the admin key first.", true);
+      setAdminKey(input.value); input.value = ""; renderAdminKeyState();
+      showToast("Admin key saved in this browser.");
+    };
+    $("#clearAdminKeyBtn").onclick = () => {
+      setAdminKey(""); renderAdminKeyState(); showToast("Admin key cleared.");
+    };
 
     function vendorFeedback(message, error = false) { const status = $("#vendorStatus"); status.textContent = message; status.className = `inline-status show${error ? " error" : ""}`; status.scrollIntoView({ behavior: "smooth", block: "center" }); }
     function selectVendor(id) { $("#priceShop").value = String(id); $("#priceForm").scrollIntoView({ behavior: "smooth", block: "center" }); const shop = appState.shops.find(item => item.id === id); vendorFeedback(`Managing prices for ${shop?.name || "selected vendor"}.`); }

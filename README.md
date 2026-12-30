@@ -16,7 +16,26 @@ The Supervisor first classifies intent:
 - **Vendor Recommender** creates the ranked split-vendor route.
 - **Response Composer** returns the unified chatbot answer.
 
-The workflow supports Budget, Balanced, and Convenience modes, and understands requests up to four weeks. Gemini planning automatically retries on the fast model during transient model outages, then uses a varied grounded fallback if necessary. The UI reports the actual meal-plan generator rather than inferring it from other AI nodes.
+## Security
+
+Before running, copy `.env.example` to `.env` and fill it in. **`.env` is not tracked by git** - never commit it.
+
+- `GEMINI_API_KEY` - your Gemini key.
+- `ADMIN_API_KEY` - shared secret for marketplace writes. Generate with
+  `python -c "import secrets; print(secrets.token_urlsafe(24))"`.
+  If it is unset, vendor/price/scraper endpoints return **503** rather than being publicly writable.
+
+Access model:
+
+- **Marketplace writes** (`POST /api/vendors`, `POST /api/prices`, `POST /shop-owner/update-price`,
+  `POST /api/scraper/run`) require the `X-Admin-Key` header. Paste the key once in the
+  Vendor studio -> Admin access card; it is kept in browser storage only.
+- **Chats** are scoped to an opaque per-browser `X-Owner-Token`. A visitor can only list, read,
+  continue or delete their own conversations; everyone else gets `404`. Chats created before this
+  scoping existed have no owner and are unreachable by design.
+- **Rate limits**: 15 chats/min and 60 writes/min per caller, returning `429` with `Retry-After`.
+- Messages are capped at 2000 characters. Internal exception text is never returned to clients.
+- Deleting a chat now also deletes its remembered facts and agent traces.
 
 ## Run locally
 

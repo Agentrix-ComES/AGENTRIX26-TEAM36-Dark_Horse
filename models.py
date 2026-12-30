@@ -107,6 +107,9 @@ class ChatSession(Base):
     __tablename__ = "chat_sessions"
 
     id = Column(String, primary_key=True)
+    # Opaque per-browser token. Scopes a chat to its creator so one visitor
+    # cannot list, read or delete another visitor's conversations.
+    owner_token = Column(String, nullable=True, index=True)
     title = Column(String, nullable=False, default="New grocery plan")
     city = Column(String, nullable=False, default="Galle")
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
@@ -117,6 +120,18 @@ class ChatSession(Base):
         back_populates="session",
         cascade="all, delete-orphan",
         order_by="ChatMessage.created_at",
+    )
+    # Without these, deleting a chat left the remembered name/occupation and the
+    # agent trace behind as orphan rows.
+    memory = relationship(
+        "ConversationMemory",
+        back_populates="session",
+        cascade="all, delete-orphan",
+    )
+    agent_runs = relationship(
+        "AgentRun",
+        back_populates="session",
+        cascade="all, delete-orphan",
     )
 
 
@@ -140,6 +155,8 @@ class ConversationMemory(Base):
     facts_json = Column(Text, nullable=False, default="{}")
     updated_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
+    session = relationship("ChatSession", back_populates="memory")
+
 
 class AgentRun(Base):
     __tablename__ = "agent_runs"
@@ -151,6 +168,8 @@ class AgentRun(Base):
     summary = Column(Text, nullable=False)
     duration_ms = Column(Integer, nullable=False, default=0)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+    session = relationship("ChatSession", back_populates="agent_runs")
 
 
 class ImportRun(Base):
